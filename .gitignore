@@ -25,6 +25,12 @@ frontend/.env.local
 *.iml
 .vscode/
 
+# Environment secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
 # Local data & uploads
 uploads/*
 !uploads/.gitkeep
