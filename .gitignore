@@ -1,0 +1,32 @@
+# Java / Maven
+backend/target/
+backend/.mvn/
+*.class
+.factorypath
+.project
+.settings/
+.classpath
+
+# Python / FastAPI
+ai-service/__pycache__/
+ai-service/venv/
+ai-service/.venv/
+*.pyc
+*.pyo
+*.pyd
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Local data & uploads
+uploads/*
+!uploads/.gitkeep
+.DS_Store
+Thumbs.db
