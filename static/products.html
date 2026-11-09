@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curated Product Catalog — DermaAdaptive</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main class="main-content">
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 0.35rem 0.85rem; border-radius: var(--radius-full); color: var(--color-accent); font-size: 0.82rem; font-weight: 700; margin-bottom: 0.75rem;">
+          <span>🧴 DERMATOLOGICAL FORMULATION REPOSITORY</span>
+        </div>
+        <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em;">Curated Product Catalog</h1>
+        <p style="color: var(--text-secondary); max-width: 680px; font-size: 0.95rem; margin-top: 0.25rem;">
+          Dermatologically mapped formulations, active ingredients, comedogenic safety metrics, and skin compatibility profiles.
+        </p>
+      </div>
+
+      <div style="width: 100%; max-width: 320px;">
+        <input type="text" id="searchInput" placeholder="Search formulations or brands..." class="form-input" oninput="filterProducts()">
+      </div>
+    </div>
+
+    <!-- Category filter pills -->
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem;" id="categoryFilters">
+      <button class="btn btn-primary btn-sm" onclick="selectCategory(null, this)">All Formulations</button>
+      <button class="btn btn-secondary btn-sm" onclick="selectCategory('CLEANSER', this)">Cleansers</button>
+      <button class="btn btn-secondary btn-sm" onclick="selectCategory('TONER', this)">Toners</button>
+      <button class="btn btn-secondary btn-sm" onclick="selectCategory('SERUM', this)">Serums</button>
+      <button class="btn btn-secondary btn-sm" onclick="selectCategory('MOISTURIZER', this)">Moisturizers</button>
+      <button class="btn btn-secondary btn-sm" onclick="selectCategory('SUNSCREEN', this)">Sunscreens</button>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productLoading" style="text-align: center; padding: 4rem 1rem;">
+      <div style="display: inline-block; width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+      <p style="color: var(--text-secondary); margin-top: 1rem;">Loading verified skincare catalog...</p>
+    </div>
+
+    <div id="productGrid" class="grid-3" style="display: none; gap: 1.5rem;">
+      <!-- Products loaded dynamically -->
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem;">
+      <div class="glass-card" style="width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto; background: var(--bg-surface-elevated); border: 1px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+          <div>
+            <span id="modalCategory" class="badge badge-blue">Category</span>
+            <h2 id="modalTitle" style="font-size: 1.4rem; font-weight: 800; margin-top: 0.35rem; color: #F8FAFC;">Product Title</h2>
+            <span id="modalBrand" style="color: var(--color-primary); font-weight: 600; font-size: 0.9rem;">Brand Name</span>
+          </div>
+          <button onclick="closeProductModal()" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.6rem; font-size: 1.2rem; line-height: 1;">&times;</button>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <h4 style="font-size: 0.82rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem;">Description</h4>
+          <p id="modalDesc" style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5;"></p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: rgba(255,255,255,0.03); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Skin Suitability</div>
+            <div id="modalSuitability" style="font-weight: 700; color: #F8FAFC; margin-top: 0.25rem;">--</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.03); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Standard Price</div>
+            <div id="modalPrice" style="font-weight: 800; color: var(--color-primary); font-size: 1.2rem; margin-top: 0.15rem;">--</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 0.82rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">Key Active Ingredients</h4>
+          <div id="modalIngredients" style="display: flex; flex-direction: column; gap: 0.6rem;">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
+          <button onclick="closeProductModal()" class="btn btn-secondary btn-sm">Close</button>
+          <a href="/recommendations.html" class="btn btn-primary btn-sm">Check in Routines &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Context-Aware Adaptive Personalized Skincare Recommendation System &bull; B.Tech IT Final Year Project</p>
+  </footer>
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    let allProducts = [];
+    let selectedCat = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProducts();
+    });
+
+    async function loadProducts() {
+      try {
+        const res = await api.get('/api/products');
+        const list = res && res.data ? res.data : (Array.isArray(res) ? res : []);
+        allProducts = list;
+
+        document.getElementById('productLoading').style.display = 'none';
+        document.getElementById('productGrid').style.display = 'grid';
+        renderProducts(allProducts);
+      } catch (err) {
+        document.getElementById('productLoading').innerHTML = '<p style="color: var(--text-muted);">Failed to load product catalog.</p>';
+      }
+    }
+
+    function selectCategory(cat, btn) {
+      selectedCat = cat;
+      document.querySelectorAll('#categoryFilters button').forEach(b => {
+        b.className = 'btn btn-secondary btn-sm';
+      });
+      btn.className = 'btn btn-primary btn-sm';
+      filterProducts();
+    }
+
+    function filterProducts() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let filtered = allProducts;
+
+      if (selectedCat) {
+        filtered = filtered.filter(p => {
+          const cName = (p.category_name || p.categoryName || '').toUpperCase();
+          return cName.includes(selectedCat);
+        });
+      }
+
+      if (q) {
+        filtered = filtered.filter(p => {
+          const name = (p.name || '').toLowerCase();
+          const brand = (p.brand || '').toLowerCase();
+          const desc = (p.description || '').toLowerCase();
+          const suitability = (p.skin_type_suitability || p.skinTypeSuitability || '').toLowerCase();
+          return name.includes(q) || brand.includes(q) || desc.includes(q) || suitability.includes(q);
+        });
+      }
+
+      renderProducts(filtered);
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+
+      if (products.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
+            <p style="color: var(--text-muted);">No products found matching the criteria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'glass-card';
+        card.style.cssText = 'padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; position: relative;';
+
+        const catName = p.category_name || p.categoryName || 'Formulation';
+        const suitability = p.skin_type_suitability || p.skinTypeSuitability || 'All';
+        const price = p.price !== undefined ? p.price : 0;
+
+        card.innerHTML = `
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span class="badge badge-blue" style="font-size: 0.72rem;">${catName}</span>
+              <span style="font-size: 0.8rem; color: var(--color-primary); font-weight: 700; text-transform: uppercase;">${p.brand || ''}</span>
+            </div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: #F8FAFC; margin-bottom: 0.35rem; line-height: 1.3;">${p.name || 'Product'}</h3>
+            <p style="color: var(--text-secondary); font-size: 0.86rem; margin-bottom: 1rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              ${p.description || 'Gentle dermatological treatment.'}
+            </p>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 0.85rem; margin-top: 0.5rem;">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">SUITABILITY</span>
+                <span class="badge" style="background: rgba(255,255,255,0.06); color: #F8FAFC; font-size: 0.72rem; text-transform: capitalize; padding: 0.2rem 0.5rem;">${suitability}</span>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">PRICE</span>
+                <span style="font-size: 1.15rem; font-weight: 800; color: #F8FAFC;">₹${price}</span>
+              </div>
+            </div>
+
+            <button onclick="inspectProduct(${p.id})" class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 0.85rem;">
+              Inspect Formulation &rarr;
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function inspectProduct(id) {
+      try {
+        const res = await api.get(`/api/products/${id}`);
+        const p = res && res.data ? res.data : res;
+
+        document.getElementById('modalTitle').innerText = p.name || 'Product';
+        document.getElementById('modalBrand').innerText = p.brand || 'Dermatological';
+        document.getElementById('modalCategory').innerText = p.category_name || p.categoryName || 'Formulation';
+        document.getElementById('modalDesc').innerText = p.description || 'Dermatological grade formulation.';
+        document.getElementById('modalSuitability').innerText = p.skin_type_suitability || p.skinTypeSuitability || 'Universal';
+        document.getElementById('modalPrice').innerText = '₹' + (p.price || 0);
+
+        const ingContainer = document.getElementById('modalIngredients');
+        ingContainer.innerHTML = '';
+
+        const ingredients = p.ingredients || p.product_ingredients || [];
+        if (ingredients.length === 0) {
+          ingContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">No active ingredient details mapped.</p>';
+        } else {
+          ingredients.forEach(i => {
+            const ingDiv = document.createElement('div');
+            ingDiv.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem; display: flex; justify-content: space-between; align-items: center;';
+
+            const cRating = i.comedogenic_rating !== undefined ? i.comedogenic_rating : (i.comedogenicRating || 0);
+            const iRating = i.irritancy_rating !== undefined ? i.irritancy_rating : (i.irritancyRating || 0);
+
+            ingDiv.innerHTML = `
+              <div>
+                <strong style="color: #F8FAFC; font-size: 0.9rem;">${i.inci_name || i.inciName || 'Active'}</strong>
+                <span style="color: var(--text-muted); font-size: 0.78rem; display: block;">${i.common_name || i.commonName || ''}</span>
+              </div>
+              <div style="display: flex; gap: 0.4rem;">
+                <span class="badge ${cRating > 2 ? 'badge-red' : (cRating > 0 ? 'badge-orange' : 'badge-green')}" style="font-size: 0.68rem;">Comedogenic: ${cRating}</span>
+                <span class="badge ${iRating > 1 ? 'badge-red' : 'badge-green'}" style="font-size: 0.68rem;">Irritancy: ${iRating}</span>
+              </div>
+            `;
+            ingContainer.appendChild(ingDiv);
+          });
+        }
+
+        const modal = document.getElementById('productModal');
+        modal.style.display = 'flex';
+      } catch (err) {
+        showToast('Failed to load product details: ' + err.message, 'error');
+      }
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('productModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    };
+  </script>
+</body>
+</html>

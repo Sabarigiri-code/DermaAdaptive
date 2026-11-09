@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — DermaAdaptive</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main class="main-content">
+    <!-- Top Welcome Banner -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 2rem; font-weight: 800;">
+          Welcome, <span id="user-display-name" class="gradient-text">Skincare Explorer</span>
+        </h1>
+        <p style="color: var(--text-secondary);">
+          Context-Aware Adaptive Personalized Skincare Workspace
+        </p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 0.6rem; background: var(--bg-surface); padding: 0.5rem 1rem; border-radius: var(--radius-full); border: 1px solid var(--border-subtle); font-size: 0.85rem;">
+        <span id="health-dot" style="width: 10px; height: 10px; border-radius: 50%; background: #94A3B8;"></span>
+        <span style="color: var(--text-secondary);">
+          System Core: <strong id="health-text" style="color: #F8FAFC;">Checking...</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Cards -->
+    <div class="grid-4" style="margin-bottom: 2.5rem;">
+      <a href="/recommendations.html" class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span style="font-size: 1.75rem;">✨</span>
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-top: 0.5rem; margin-bottom: 0.25rem;">Recommendations</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">View or generate your personalized 6-stage AM/PM routine.</p>
+        </div>
+        <span style="color: var(--color-primary); font-size: 0.85rem; font-weight: 600; margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+          View Routine &rarr;
+        </span>
+      </a>
+
+      <a href="/profile.html" class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span style="font-size: 1.75rem;">🧬</span>
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-top: 0.5rem; margin-bottom: 0.25rem;">Skin Profile</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Tune your skin type, primary concerns, and sensitivity levels.</p>
+        </div>
+        <span style="color: var(--color-primary); font-size: 0.85rem; font-weight: 600; margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+          Edit Profile &rarr;
+        </span>
+      </a>
+
+      <a href="/restrictions.html" class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span style="font-size: 1.75rem;">🛡️</span>
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-top: 0.5rem; margin-bottom: 0.25rem;">Restrictions</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Manage active ingredient allergies and hard safety filters.</p>
+        </div>
+        <span style="color: #F87171; font-size: 0.85rem; font-weight: 600; margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+          Manage Safety &rarr;
+        </span>
+      </a>
+
+      <a href="/products.html" class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span style="font-size: 1.75rem;">🧴</span>
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-top: 0.5rem; margin-bottom: 0.25rem;">Product Catalog</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Browse vetted skincare products and cosmetic ingredients.</p>
+        </div>
+        <span style="color: var(--color-primary); font-size: 0.85rem; font-weight: 600; margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+          Explore Products &rarr;
+        </span>
+      </a>
+    </div>
+
+    <!-- Live Environmental Context Bar -->
+    <div class="glass-card" style="margin-bottom: 2.5rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <span class="badge badge-blue">Live Context Module</span>
+            <span id="env-source-pill" class="badge badge-green">Open-Meteo API</span>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 800;">Real-Time Environmental Context</h3>
+          <p id="env-location-text" style="color: var(--text-secondary); font-size: 0.88rem;">Fetching local weather and UV readings...</p>
+        </div>
+
+        <button onclick="fetchEnvironmentContext()" class="btn btn-secondary btn-sm" id="btn-env-refresh">
+          Refresh Context
+        </button>
+      </div>
+
+      <div class="grid-4" style="margin-top: 1.25rem;">
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+          <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">TEMPERATURE</span>
+          <div id="env-temp" style="font-size: 1.6rem; font-weight: 800; color: #F8FAFC; margin-top: 0.2rem;">-- °C</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+          <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">HUMIDITY</span>
+          <div id="env-hum" style="font-size: 1.6rem; font-weight: 800; color: #38BDF8; margin-top: 0.2rem;">-- %</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+          <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">UV INDEX</span>
+          <div id="env-uv" style="font-size: 1.6rem; font-weight: 800; color: #F59E0B; margin-top: 0.2rem;">--</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+          <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">AIR QUALITY (AQI)</span>
+          <div id="env-aqi" style="font-size: 1.6rem; font-weight: 800; color: #10B981; margin-top: 0.2rem;">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Facial Analysis Studio Section -->
+    <div class="glass-card" style="margin-bottom: 2.5rem;">
+      <div style="margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+          <span class="badge badge-blue">Computer Vision Studio</span>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 800;">Facial Skin Analysis</h2>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Upload a clear, front-facing facial photo for classical OpenCV quality validation and proxy feature extraction.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Upload & Preview Pane -->
+        <div style="background: var(--bg-surface-elevated); border: 2px dashed var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 260px;">
+          <input type="file" id="image-input" accept="image/jpeg,image/png,image/jpg" style="display: none;">
+          <div id="preview-container" style="display: none; margin-bottom: 1rem; width: 100%;">
+            <img id="image-preview" src="" alt="Face Preview" style="max-height: 200px; max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); object-fit: contain;">
+          </div>
+          <div id="upload-placeholder">
+            <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">📷</span>
+            <p style="font-weight: 600; margin-bottom: 0.25rem;">Select Facial Image</p>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;">JPG or PNG, well-lit, direct gaze</p>
+          </div>
+          <button type="button" onclick="document.getElementById('image-input').click()" class="btn btn-secondary btn-sm">
+            Choose Photo
+          </button>
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+            <button id="btn-quality" class="btn btn-secondary btn-sm" disabled>1. Quality Check</button>
+            <button id="btn-analyze" class="btn btn-primary btn-sm" disabled>2. Analyze Features</button>
+          </div>
+        </div>
+
+        <!-- Analysis Results Pane -->
+        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; display: flex; flex-direction: column;">
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+            Analysis Output
+          </h4>
+          <div id="ai-status-alert"></div>
+          
+          <div id="ai-results" style="display: none; flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <div>
+                <span style="color: var(--text-muted); font-size: 0.8rem;">DETECTED SKIN TYPE</span>
+                <div id="res-skin-type" style="font-size: 1.3rem; font-weight: 800; text-transform: uppercase; color: var(--color-primary);">-</div>
+              </div>
+              <div style="text-align: right;">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">IMAGE QUALITY</span>
+                <div id="res-quality-score" style="font-size: 1.3rem; font-weight: 800; color: #38BDF8;">-</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+              <span style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.5rem;">EXTRACTED SKIN FEATURES</span>
+              <div id="features-list" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+            </div>
+
+            <div>
+              <span style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.4rem;">DETECTED CONCERNS</span>
+              <div id="concerns-tags" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+            </div>
+          </div>
+
+          <div id="ai-empty-prompt" style="display: flex; align-items: center; justify-content: center; flex: 1; color: var(--text-muted); font-size: 0.9rem; text-align: center;">
+            Upload an image and run quality check to begin feature extraction.
+          </div>
+
+          <p style="font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-top: 1rem;">
+            Notice: Metrics are image-derived proxy values for routine compatibility matching. Not a clinical diagnostic tool.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Longitudinal Progress & Baseline Comparison Section (Phase 4) -->
+    <div class="glass-card" style="margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <span class="badge badge-green">Longitudinal Tracking</span>
+            <span id="progress-status-badge" class="badge badge-blue">Baseline Active</span>
+          </div>
+          <h2 style="font-size: 1.5rem; font-weight: 800;">Baseline vs. Current Progress</h2>
+          <p id="progress-message" style="color: var(--text-secondary); font-size: 0.92rem;">
+            Evaluating chronological skin changes across analyses.
+          </p>
+        </div>
+      </div>
+
+      <div id="progress-container">
+        <div id="deltas-grid" class="grid-4" style="margin-bottom: 1.5rem;"></div>
+
+        <!-- Historical Analyses Timeline -->
+        <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-secondary);">
+          ANALYSIS CHRONOLOGY
+        </h4>
+        <div id="history-timeline" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- Product Usage Logging & Feedback Section (Phase 4) -->
+    <div class="grid-2">
+      <!-- Quick Usage Log Card -->
+      <div class="glass-card">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Log Product Usage</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+          Track daily adherence for morning and evening routine application.
+        </p>
+        <div id="usage-alert"></div>
+        <form id="usage-form">
+          <div class="form-group">
+            <label class="form-label">Select Product</label>
+            <select id="usage-product-select" class="form-select" required>
+              <option value="">Choose product...</option>
+            </select>
+            <div id="usage-ingredient-card" style="display: none; margin-top: 0.75rem; padding: 0.85rem 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);"></div>
+          </div>
+          <div class="grid-2" style="gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Routine Slot</label>
+              <select id="usage-time-of-day" class="form-select">
+                <option value="AM">Morning (AM)</option>
+                <option value="PM">Evening (PM)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Application Date</label>
+              <input type="date" id="usage-date" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Application Notes</label>
+            <input type="text" id="usage-notes" class="form-input" placeholder="e.g. Applied after cleansing, no irritation">
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">
+            Record Application
+          </button>
+        </form>
+
+        <h4 style="font-size: 0.9rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--text-secondary);">
+          RECENT ADHERENCE LOGS
+        </h4>
+        <div id="recent-usage-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 160px; overflow-y: auto;"></div>
+      </div>
+
+      <!-- Product Feedback Submission Card -->
+      <div class="glass-card">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Product Experience Feedback</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+          Share efficacy feedback and report any irritation or breakouts.
+        </p>
+        <div id="feedback-alert"></div>
+        <form id="feedback-form">
+          <div class="form-group">
+            <label class="form-label">Select Product</label>
+            <select id="feedback-product-select" class="form-select" required>
+              <option value="">Choose product...</option>
+            </select>
+            <div id="feedback-ingredient-card" style="display: none; margin-top: 0.75rem; padding: 0.85rem 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);"></div>
+          </div>
+          <div class="grid-2" style="gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Rating (1 to 5 Stars)</label>
+              <select id="feedback-rating" class="form-select" required>
+                <option value="5">★★★★★ (5 - Excellent)</option>
+                <option value="4">★★★★☆ (4 - Good)</option>
+                <option value="3">★★★☆☆ (3 - Neutral)</option>
+                <option value="2">★★☆☆☆ (2 - Subpar)</option>
+                <option value="1">★☆☆☆☆ (1 - Poor)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Observed Effect</label>
+              <select id="feedback-effect" class="form-select">
+                <option value="improved">Skin Condition Improved</option>
+                <option value="no_change">No Change Observed</option>
+                <option value="irritation">Mild Irritation / Redness</option>
+                <option value="breakout">Acne Breakout Triggered</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-secondary);">
+              <input type="checkbox" id="feedback-breakout"> Triggered adverse pore congestion / breakout
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Observations & Comments</label>
+            <input type="text" id="feedback-comments" class="form-input" placeholder="e.g. Skin felt soothing and well hydrated">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+            Submit Feedback
+          </button>
+        </form>
+
+        <h4 style="font-size: 0.9rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--text-secondary);">
+          RECENT SUBMITTED FEEDBACK
+        </h4>
+        <div id="recent-feedback-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 160px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Context-Aware Adaptive Personalized Skincare Recommendation System &bull; B.Tech IT Final Year Project</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    let selectedFile = null;
+
+    // Load user display name
+    const user = api.getUser();
+    if (user) {
+      document.getElementById('user-display-name').innerText = user.full_name || user.fullName || user.email;
+    }
+
+    // Default usage date to today
+    document.getElementById('usage-date').value = new Date().toISOString().split('T')[0];
+
+    // Health check
+    api.get('/health').then(res => {
+      const dot = document.getElementById('health-dot');
+      const text = document.getElementById('health-text');
+      if (res && res.status === 'UP') {
+        dot.style.background = '#10B981';
+        text.innerText = 'Connected (UP)';
+      } else {
+        dot.style.background = '#F59E0B';
+        text.innerText = 'Degraded';
+      }
+    }).catch(() => {
+      document.getElementById('health-dot').style.background = '#EF4444';
+      document.getElementById('health-text').innerText = 'Offline';
+    });
+
+    // Environment Context
+    async function fetchEnvironmentContext() {
+      const btn = document.getElementById('btn-env-refresh');
+      btn.disabled = true;
+      btn.innerText = 'Reading Sensors...';
+
+      try {
+        const res = await api.get('/api/environment/current');
+        const env = res.data;
+        document.getElementById('env-location-text').innerText = `Location: ${env.location} • Recorded: ${new Date(env.recordedAt).toLocaleTimeString()}`;
+        document.getElementById('env-temp').innerText = env.temperature !== null ? `${env.temperature}°C` : 'N/A';
+        document.getElementById('env-hum').innerText = env.humidity !== null ? `${env.humidity}%` : 'N/A';
+        document.getElementById('env-uv').innerText = env.uvIndex !== null ? env.uvIndex : 'N/A';
+        document.getElementById('env-aqi').innerText = env.airQualityIndex !== null ? env.airQualityIndex : 'N/A';
+        document.getElementById('env-source-pill').innerText = env.source || 'Open-Meteo';
+      } catch (err) {
+        console.error('Failed to load environment context:', err);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Refresh Context';
+      }
+    }
+
+    // Longitudinal Progress
+    async function loadProgress() {
+      try {
+        const res = await api.get('/api/progress');
+        const p = res.data;
+        document.getElementById('progress-message').innerText = p.message;
+        
+        const badge = document.getElementById('progress-status-badge');
+        badge.innerText = p.overallStatus.replace('_', ' ').toUpperCase();
+        badge.className = `badge ${p.overallStatus === 'improved' ? 'badge-green' : (p.overallStatus === 'needs_adjustment' ? 'badge-orange' : 'badge-blue')}`;
+
+        const deltasGrid = document.getElementById('deltas-grid');
+        if (p.deltas && p.deltas.length > 0) {
+          deltasGrid.innerHTML = p.deltas.map(d => `
+            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem;">
+              <span style="text-transform: capitalize; font-weight: 700; font-size: 0.95rem;">${d.featureName}</span>
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-top: 0.4rem;">
+                <span>Base: ${(d.baselineValue * 100).toFixed(0)}%</span>
+                <span>Curr: ${(d.currentValue * 100).toFixed(0)}%</span>
+              </div>
+              <div style="margin-top: 0.4rem; display: flex; align-items: center; justify-content: space-between;">
+                <span class="badge ${d.delta < 0 ? 'badge-green' : (d.delta > 0 ? 'badge-orange' : 'badge-blue')}" style="font-size: 0.72rem;">
+                  ${d.delta > 0 ? '+' : ''}${(d.delta * 100).toFixed(1)}%
+                </span>
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: capitalize;">${d.direction}</span>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          deltasGrid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.9rem;">Baseline record active. Complete a second analysis to view delta percentages.</p>';
+        }
+
+        // Timeline
+        const timeline = document.getElementById('history-timeline');
+        const points = p.historyPoints || [];
+        if (points.length > 0) {
+          timeline.innerHTML = points.slice().reverse().map((pt, i) => `
+            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong style="color: var(--color-primary); font-size: 0.9rem;">Analysis #${pt.analysis_id}</strong>
+                <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 0.5rem;">${new Date(pt.date).toLocaleDateString()}</span>
+                <span class="badge badge-blue" style="font-size: 0.7rem; margin-left: 0.5rem;">${pt.skin_type.toUpperCase()}</span>
+              </div>
+              <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                Hydration: ${(pt.features.hydration * 100).toFixed(0)}% • Redness: ${(pt.features.redness * 100).toFixed(0)}% • Quality: ${pt.quality_score}%
+              </div>
+            </div>
+          `).join('');
+        } else {
+          timeline.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">No historical analyses recorded.</p>';
+        }
+      } catch (err) {
+        console.error('Failed to load progress:', err);
+      }
+    }
+
+    // Demo Skincare Products with Local Key Ingredient Data (Demo Purposes Only)
+    const DEMO_PRODUCTS = [
+      {
+        id: 1,
+        name: "CeraVe Hydrating Cleanser",
+        keyIngredients: ["Ceramide NP", "Ceramide AP", "Ceramide EOP", "Hyaluronic Acid", "Glycerin"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 2,
+        name: "CeraVe Foaming Facial Cleanser",
+        keyIngredients: ["Niacinamide", "Ceramide NP", "Ceramide AP", "Ceramide EOP", "Hyaluronic Acid"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 3,
+        name: "CeraVe PM Facial Moisturizing Lotion",
+        keyIngredients: ["Niacinamide", "Ceramide NP", "Ceramide AP", "Ceramide EOP", "Hyaluronic Acid"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 4,
+        name: "CeraVe AM Facial Moisturizing Lotion SPF 30",
+        keyIngredients: ["Zinc Oxide", "Homosalate", "Octinoxate", "Octocrylene", "Niacinamide", "Ceramides"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 5,
+        name: "Cetaphil Gentle Skin Cleanser",
+        keyIngredients: ["Glycerin", "Panthenol", "Niacinamide", "Cetearyl Alcohol"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 6,
+        name: "La Roche-Posay Toleriane Hydrating Gentle Cleanser",
+        keyIngredients: ["Glycerin", "Ceramide NP", "Niacinamide", "Panthenol"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 7,
+        name: "La Roche-Posay Toleriane Double Repair Moisturizer",
+        keyIngredients: ["Glycerin", "Squalane", "Niacinamide", "Ceramide NP", "Dimethicone"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 8,
+        name: "La Roche-Posay Anthelios Ultra Light Fluid SPF 60",
+        keyIngredients: ["Avobenzone", "Homosalate", "Octisalate", "Octocrylene"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 9,
+        name: "Neutrogena Hydro Boost Water Gel",
+        keyIngredients: ["Glycerin", "Dimethicone", "Sodium Hyaluronate", "Betaine", "Urea"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 10,
+        name: "Neutrogena Hydro Boost Hyaluronic Acid Serum",
+        keyIngredients: ["Glycerin", "Panthenol", "Sodium Hyaluronate", "Hydrolyzed Hyaluronic Acid"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 11,
+        name: "Neutrogena Hydro Boost Cleanser Water Gel",
+        keyIngredients: ["Glycerin", "Cocamidopropyl Hydroxysultaine", "Sodium Cocoyl Isethionate", "Hydrolyzed Hyaluronic Acid"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 12,
+        name: "COSRX Low pH Good Morning Gel Cleanser",
+        keyIngredients: ["Betaine Salicylate", "Tea Tree Oil", "Allantoin", "Glycerin"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 13,
+        name: "COSRX Advanced Snail 96 Mucin Power Essence",
+        keyIngredients: ["Snail Secretion Filtrate", "Betaine", "Sodium Hyaluronate", "Allantoin", "Panthenol"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 14,
+        name: "Beauty of Joseon Green Plum Refreshing Cleanser",
+        keyIngredients: ["Prunus Mume Fruit Water", "Glycerin", "Mung Bean Extract", "Green Tea Extract"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 15,
+        name: "Beauty of Joseon Relief Sun SPF50+ PA++++",
+        keyIngredients: ["Rice Extract", "Niacinamide", "Glycerin", "Diethylamino Hydroxybenzoyl Hexyl Benzoate", "Ethylhexyl Triazone"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 16,
+        name: "Minimalist Niacinamide 10% + Zinc",
+        keyIngredients: ["Niacinamide", "Zinc PCA", "Zinc Glycinate", "Acetyl Glucosamine", "Allantoin", "Sodium Hyaluronate"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 17,
+        name: "Minimalist Salicylic Acid 2% Serum",
+        keyIngredients: ["Salicylic Acid", "Glycolic Acid", "Sodium Hyaluronate", "Oligopeptide-10", "EGCG"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 18,
+        name: "Minimalist Hyaluronic Acid 2% Serum",
+        keyIngredients: ["Sodium Hyaluronate", "Sodium Polyglutamate", "Glycerin", "Panthenol", "Hydrolyzed Sodium Hyaluronate"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 19,
+        name: "Plum Green Tea Pore Cleansing Face Wash",
+        keyIngredients: ["Green Tea Extract", "Glycolic Acid", "Glycerin", "Sodium Laureth Sulfate", "Cocamidopropyl Betaine"],
+        concentration: "Not disclosed"
+      },
+      {
+        id: 20,
+        name: "Dot & Key Barrier Repair Moisturizer",
+        keyIngredients: ["Ceramides", "Glycerin", "Ectoin", "Sodium Hyaluronate", "Cholesterol", "Beta-Glucan"],
+        concentration: "Not disclosed"
+      }
+    ];
+
+    // Display Key Ingredients below selected product
+    function renderProductIngredients(containerId, productId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!productId) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      const prod = DEMO_PRODUCTS.find(p => p.id === parseInt(productId));
+      if (!prod) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      container.style.display = 'block';
+      container.innerHTML = `
+        <div style="font-size: 0.82rem; margin-bottom: 0.35rem;">
+          <span style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;">Selected Product:</span>
+          <div style="color: var(--text-primary); font-weight: 600; margin-top: 0.1rem;">${prod.name}</div>
+        </div>
+        <div style="font-size: 0.82rem; margin-top: 0.5rem; margin-bottom: 0.25rem;">
+          <strong style="color: var(--color-primary, #10B981);">Key Ingredients:</strong>
+        </div>
+        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55;">
+          ${prod.keyIngredients.map(ing => `<li>${ing}</li>`).join('')}
+        </ul>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.55rem; padding-top: 0.45rem; border-top: 1px solid var(--border-subtle);">
+          <strong style="color: var(--text-secondary);">Concentration:</strong> ${prod.concentration}
+        </div>
+      `;
+    }
+
+    // Load 20 Products for Usage & Feedback Dropdowns
+    function loadCatalogDropdowns() {
+      const optHtml = '<option value="">Choose product...</option>' + DEMO_PRODUCTS.map(p => `
+        <option value="${p.id}">${p.name}</option>
+      `).join('');
+      document.getElementById('usage-product-select').innerHTML = optHtml;
+      document.getElementById('feedback-product-select').innerHTML = optHtml;
+    }
+
+    // Attach immediate real-time change listeners for ingredient display
+    document.getElementById('usage-product-select').addEventListener('change', (e) => {
+      renderProductIngredients('usage-ingredient-card', e.target.value);
+    });
+
+    document.getElementById('feedback-product-select').addEventListener('change', (e) => {
+      renderProductIngredients('feedback-ingredient-card', e.target.value);
+    });
+
+
+    // Usage Log Submission
+    document.getElementById('usage-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        productId: parseInt(document.getElementById('usage-product-select').value),
+        timeOfDay: document.getElementById('usage-time-of-day').value,
+        logDate: document.getElementById('usage-date').value,
+        notes: document.getElementById('usage-notes').value.trim()
+      };
+      try {
+        await api.post('/api/usage', payload);
+        showAlert('usage-alert', 'Application logged successfully!', 'success');
+        document.getElementById('usage-notes').value = '';
+        document.getElementById('usage-product-select').value = '';
+        renderProductIngredients('usage-ingredient-card', '');
+        loadUsageHistory();
+      } catch (err) {
+        showAlert('usage-alert', err.message);
+      }
+    });
+
+    async function loadUsageHistory() {
+      try {
+        const res = await api.get('/api/usage/history');
+        const list = res.data || [];
+        const container = document.getElementById('recent-usage-list');
+        if (list.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">No usage records yet.</p>';
+          return;
+        }
+        container.innerHTML = list.map(u => `
+          <div style="font-size: 0.82rem; background: rgba(255,255,255,0.02); padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
+            <span><strong>${u.productName}</strong> (${u.timeOfDay})</span>
+            <span style="color: var(--text-muted);">${u.logDate}</span>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Feedback Submission
+    document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        productId: parseInt(document.getElementById('feedback-product-select').value),
+        rating: parseInt(document.getElementById('feedback-rating').value),
+        effectObserved: document.getElementById('feedback-effect').value,
+        causedBreakout: document.getElementById('feedback-breakout').checked,
+        comments: document.getElementById('feedback-comments').value.trim()
+      };
+      try {
+        await api.post('/api/feedback', payload);
+        showAlert('feedback-alert', 'Feedback recorded. Thank you!', 'success');
+        document.getElementById('feedback-comments').value = '';
+        document.getElementById('feedback-product-select').value = '';
+        renderProductIngredients('feedback-ingredient-card', '');
+        loadFeedbackHistory();
+      } catch (err) {
+        showAlert('feedback-alert', err.message);
+      }
+    });
+
+    async function loadFeedbackHistory() {
+      try {
+        const res = await api.get('/api/feedback/history');
+        const list = res.data || [];
+        const container = document.getElementById('recent-feedback-list');
+        if (list.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">No feedback submitted yet.</p>';
+          return;
+        }
+        container.innerHTML = list.map(f => `
+          <div style="font-size: 0.82rem; background: rgba(255,255,255,0.02); padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
+            <span><strong>${f.productName}</strong>: ${'★'.repeat(f.rating)} (${f.effectObserved})</span>
+            <span style="color: var(--text-muted);">${f.feedbackDate.split('T')[0]}</span>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // AI Analysis Studio File Picker & Handlers
+    const imageInput = document.getElementById('image-input');
+    const previewContainer = document.getElementById('preview-container');
+    const imagePreview = document.getElementById('image-preview');
+    const uploadPlaceholder = document.getElementById('upload-placeholder');
+    const btnQuality = document.getElementById('btn-quality');
+    const btnAnalyze = document.getElementById('btn-analyze');
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (re) => {
+          imagePreview.src = re.target.result;
+          previewContainer.style.display = 'block';
+          uploadPlaceholder.style.display = 'none';
+          btnQuality.disabled = false;
+          btnAnalyze.disabled = false;
+          showAlert('ai-status-alert', '');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    btnQuality.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      btnQuality.disabled = true;
+      btnQuality.innerText = 'Checking...';
+      showAlert('ai-status-alert', '');
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        const res = await api.upload('/api/quality-check', formData);
+
+        if (res.is_valid) {
+          showAlert('ai-status-alert', `Quality Check Passed: Blur=${res.blur_score}, Brightness=${res.brightness_score}, Face Detected: ${res.face_detected}`, 'success');
+        } else {
+          showAlert('ai-status-alert', `Quality Issue: ${res.message}`, 'error');
+        }
+      } catch (err) {
+        showAlert('ai-status-alert', err.message || 'Quality check failed.', 'error');
+      } finally {
+        btnQuality.disabled = false;
+        btnQuality.innerText = '1. Quality Check';
+      }
+    });
+
+    btnAnalyze.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      btnAnalyze.disabled = true;
+      btnAnalyze.innerText = 'Analyzing...';
+      showAlert('ai-status-alert', '');
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        const res = await api.upload('/api/analyze-face', formData);
+
+        document.getElementById('ai-empty-prompt').style.display = 'none';
+        document.getElementById('ai-results').style.display = 'block';
+
+        document.getElementById('res-skin-type').innerText = res.skin_type;
+        document.getElementById('res-quality-score').innerText = `${res.image_quality_score}%`;
+
+        const featuresList = document.getElementById('features-list');
+        featuresList.innerHTML = (res.features || []).map(f => `
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500;">
+              <span style="text-transform: capitalize;">${f.feature_name}</span>
+              <span>${Math.round(f.value * 100)}%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: ${Math.round(f.value * 100)}%;"></div>
+            </div>
+          </div>
+        `).join('');
+
+        const concernsTags = document.getElementById('concerns-tags');
+        if (res.detected_concerns && res.detected_concerns.length > 0) {
+          concernsTags.innerHTML = res.detected_concerns.map(c => `
+            <span class="badge badge-orange">${c.replace('_', ' ')}</span>
+          `).join('');
+        } else {
+          concernsTags.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">No acute concerns detected</span>';
+        }
+
+        showAlert('ai-status-alert', res.message, res.success ? 'success' : 'error');
+        // Refresh longitudinal progress immediately
+        loadProgress();
+      } catch (err) {
+        showAlert('ai-status-alert', err.message || 'Analysis failed.', 'error');
+      } finally {
+        btnAnalyze.disabled = false;
+        btnAnalyze.innerText = '2. Analyze Features';
+      }
+    });
+
+    fetchEnvironmentContext();
+    loadProgress();
+    loadCatalogDropdowns();
+    loadUsageHistory();
+    loadFeedbackHistory();
+  </script>
+</body>
+</html>

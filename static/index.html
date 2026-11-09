@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermaAdaptive — Context-Aware Adaptive Facial Skincare Recommendation System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main class="main-content">
+    <!-- Hero Section -->
+    <div style="text-align: center; max-width: 900px; margin: 2.5rem auto 4.5rem auto;">
+      <div style="display: inline-flex; align-items: center; gap: 0.6rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); padding: 0.4rem 1.15rem; border-radius: var(--radius-full); color: var(--color-primary); font-size: 0.86rem; font-weight: 700; margin-bottom: 1.75rem;">
+        <span style="font-size: 1rem;">✨</span>
+        <span>FINAL YEAR PROJECT REVIEW • CLINICAL FACIAL SKINCARE INTELLIGENCE</span>
+      </div>
+
+      <h1 style="font-size: 3.5rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; letter-spacing: -0.03em;">
+        Precision Facial Skincare, <br>
+        <span class="gradient-text">Engineered for Your Unique Barrier</span>
+      </h1>
+
+      <p style="font-size: 1.22rem; color: var(--text-secondary); margin-bottom: 2.5rem; line-height: 1.65; max-width: 780px; margin-left: auto; margin-right: auto;">
+        Deterministic 6-stage algorithmic personalization combined with classical computer vision skin feature extraction, real-time weather context awareness, and strict 0-tolerance allergen filtering.
+      </p>
+
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem;">
+        <a href="/login.html" class="btn btn-primary" style="padding: 0.95rem 2.2rem; font-size: 1.05rem;">
+          <span>🚀</span> Enter Skincare Workspace
+        </a>
+        <a href="/products.html" class="btn btn-secondary" style="padding: 0.95rem 2.2rem; font-size: 1.05rem;">
+          <span>🧴</span> Browse Formulation Catalog
+        </a>
+      </div>
+
+      <!-- Demo Account Quick Pill for Tomorrow's Review -->
+      <div style="display: inline-flex; align-items: center; gap: 0.75rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 0.75rem 1.5rem; border-radius: var(--radius-full); font-size: 0.88rem; color: var(--text-secondary);">
+        <span class="badge badge-green" style="font-size: 0.75rem;">READY DEMO LOGIN</span>
+        <span>Email: <strong style="color: #F8FAFC;">demo@derma.com</strong></span>
+        <span>&bull;</span>
+        <span>Password: <strong style="color: #F8FAFC;">demo123</strong></span>
+      </div>
+    </div>
+
+    <!-- Live Interactive Skincare Preview Widget -->
+    <div class="glass-card" style="margin-bottom: 4.5rem; padding: 2.5rem; background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%); border: 1px solid rgba(255,255,255,0.12);">
+      <div style="text-align: center; max-width: 650px; margin: 0 auto 2rem auto;">
+        <span class="badge badge-blue">INTERACTIVE CONSULTATION PREVIEW</span>
+        <h2 style="font-size: 1.85rem; font-weight: 800; margin-top: 0.5rem; letter-spacing: -0.02em;">Instant Facial Routine Matcher</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          Select your biological characteristics and environment below to preview how our deterministic multi-stage engine calibrates AM/PM products on the fly.
+        </p>
+      </div>
+
+      <!-- Controls -->
+      <div class="grid-3" style="gap: 1.25rem; margin-bottom: 2rem;">
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-weight: 700;">1. Facial Skin Type</label>
+          <select id="simSkinType" class="form-select" onchange="simulateRegimen()">
+            <option value="oily">Oily (Excess Sebum / Shine)</option>
+            <option value="dry">Dry (Tightness / Moisture Deficit)</option>
+            <option value="combination">Combination (T-Zone Sebum)</option>
+            <option value="sensitive">Sensitive (Reactive / Fragile Barrier)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-weight: 700;">2. Primary Concern</label>
+          <select id="simConcern" class="form-select" onchange="simulateRegimen()">
+            <option value="acne">Acne & Pore Congestion</option>
+            <option value="redness">Redness & Barrier Erythema</option>
+            <option value="dehydration">Dehydration & Dullness</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-weight: 700;">3. Ambient Climate</label>
+          <select id="simClimate" class="form-select" onchange="simulateRegimen()">
+            <option value="humid_uv">Tropical / High Humidity & UV (Chennai)</option>
+            <option value="dry_cold">Dry & Moderate Climate</option>
+            <option value="temperate">Temperate & Balanced</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Live Simulated Output Cards -->
+      <div style="background: rgba(0,0,0,0.3); border-radius: var(--radius-lg); padding: 1.5rem; border: 1px solid var(--border-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h4 style="font-size: 1.05rem; font-weight: 700; color: #F8FAFC;">
+            Calibrated Recommended Regimen: <span id="simTitle" style="color: var(--color-primary);">Purifying Sebum & Pore Control</span>
+          </h4>
+          <span class="badge badge-green" id="simSafetyBadge">100% Hard Safety Passed</span>
+        </div>
+
+        <div class="grid-4" id="simCardsGrid" style="gap: 1rem;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Core 6-Stage Pipeline Pillars -->
+    <div style="margin-bottom: 5rem;">
+      <div style="text-align: center; max-width: 700px; margin: 0 auto 3rem auto;">
+        <span class="badge badge-green">SYSTEM ARCHITECTURE</span>
+        <h2 style="font-size: 2rem; font-weight: 800; margin-top: 0.5rem; letter-spacing: -0.02em;">
+          The 6-Stage Deterministic & Adaptive Engine
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          Every recommended product undergoes verifiable mathematical vetting before reaching the user.
+        </p>
+      </div>
+
+      <div class="grid-3" style="gap: 1.5rem;">
+        <div class="glass-card" style="border-top: 3px solid #EF4444;">
+          <div style="font-size: 1.8rem; margin-bottom: 0.75rem;">🛡️</div>
+          <div style="font-size: 0.75rem; color: #F87171; font-weight: 800; text-transform: uppercase;">Stage 1</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.5rem 0;">Hard Safety Filtering</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Strict 0-compromise elimination. Formulations containing any active on your restriction blacklist are instantly disqualified.
+          </p>
+        </div>
+
+        <div class="glass-card" style="border-top: 3px solid #38BDF8;">
+          <div style="font-size: 1.8rem; margin-bottom: 0.75rem;">🧬</div>
+          <div style="font-size: 0.75rem; color: #38BDF8; font-weight: 800; text-transform: uppercase;">Stage 2 & 3</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.5rem 0;">Compatibility & Concerns</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Exact skin type matching (+30 pts) combined with target active ingredients (Salicylic Acid, Niacinamide, Ceramides, Cica) for primary concerns.
+          </p>
+        </div>
+
+        <div class="glass-card" style="border-top: 3px solid #F59E0B;">
+          <div style="font-size: 1.8rem; margin-bottom: 0.75rem;">⚖️</div>
+          <div style="font-size: 0.75rem; color: #F59E0B; font-weight: 800; text-transform: uppercase;">Stage 4 & 5</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.5rem 0;">Comedogenic & Budget</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Low pore-clogging and low irritancy ratings rewarded. Formulations are balanced against user budget constraints (Low, Medium, High).
+          </p>
+        </div>
+
+        <div class="glass-card" style="border-top: 3px solid var(--color-primary);">
+          <div style="font-size: 1.8rem; margin-bottom: 0.75rem;">🔬</div>
+          <div style="font-size: 0.75rem; color: var(--color-primary); font-weight: 800; text-transform: uppercase;">CV Diagnostics</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.5rem 0;">Computer Vision Analysis</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Laplacian blur verification, HSV/LAB color space erythema extraction, and Canny edge pore texture analysis extracting verifiable proxy features.
+          </p>
+        </div>
+
+        <div class="glass-card" style="border-top: 3px solid #A78BFA;">
+          <div style="font-size: 1.8rem; margin-bottom: 0.75rem;">⛅</div>
+          <div style="font-size: 0.75rem; color: #A78BFA; font-weight: 800; text-transform: uppercase;">Context Module</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.5rem 0;">Live Weather Awareness</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Real-time Open-Meteo integration pulling ambient temperature, relative humidity, and UV Index to adjust photoprotection and hydration levels.
+          </p>
+        </div>
+
+        <div class="glass-card" style="border-top: 3px solid #EC4899;">
+          <div style="font-size: 1.8rem; margin-bottom: 0.75rem;">📈</div>
+          <div style="font-size: 0.75rem; color: #EC4899; font-weight: 800; text-transform: uppercase;">Stage 6 (Research)</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.5rem 0;">Reliability-Gated Adaptation</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+            Longitudinal tracking that fuses 5 evidence dimensions into a reliability score R, attenuating noisy score shifts and preventing erratic routine flips.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Call to Action -->
+    <div class="glass-card" style="text-align: center; padding: 3.5rem 1.5rem; background: var(--bg-surface-elevated); margin-bottom: 3rem;">
+      <h2 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.75rem; letter-spacing: -0.02em;">Ready for Tomorrow's Review Demo?</h2>
+      <p style="color: var(--text-secondary); max-width: 580px; margin: 0 auto 2rem auto; font-size: 1rem;">
+        Log into the demo account or register a new profile to demonstrate the full end-to-end workflow from facial analysis to adaptive routine computation.
+      </p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/login.html" class="btn btn-primary" style="padding: 0.9rem 2.2rem;">Sign In to Live Demo</a>
+        <a href="/recommendations.html" class="btn btn-secondary" style="padding: 0.9rem 2.2rem;">View Adaptive Routines</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Context-Aware Adaptive Personalized Skincare Recommendation System &bull; B.Tech IT Final Year Project Review</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    // Client-side simulation of the 6-stage engine for instant preview
+    const sampleCatalog = {
+      cleansers: [
+        { name: "CeraVe Foaming Facial Cleanser", brand: "CeraVe", active: "Niacinamide + Ceramides", skin: "oily,combination", concern: "acne" },
+        { name: "CeraVe Hydrating Cleanser", brand: "CeraVe", active: "Ceramides + Hyaluronic Acid", skin: "dry,sensitive", concern: "dehydration" },
+        { name: "COSRX Low pH Good Morning Gel", brand: "COSRX", active: "Betaine Salicylate + Tea Tree", skin: "oily", concern: "acne" },
+        { name: "Cetaphil Gentle Skin Cleanser", brand: "Cetaphil", active: "Glycerin + Panthenol", skin: "sensitive,dry", concern: "redness" }
+      ],
+      treatments: [
+        { name: "Minimalist Niacinamide 10% + Zinc", brand: "Minimalist", active: "Niacinamide + Zinc PCA", skin: "oily,combination", concern: "acne" },
+        { name: "Minimalist Salicylic Acid 2% Serum", brand: "Minimalist", active: "Salicylic Acid", skin: "oily", concern: "acne" },
+        { name: "Neutrogena Hydro Boost HA Serum", brand: "Neutrogena", active: "Sodium Hyaluronate", skin: "dry,combination", concern: "dehydration" },
+        { name: "COSRX Advanced Snail 96 Mucin", brand: "COSRX", active: "Snail Filtrate + Panthenol", skin: "sensitive,dry", concern: "redness" }
+      ],
+      moisturizers: [
+        { name: "Neutrogena Hydro Boost Water Gel", brand: "Neutrogena", active: "Hyaluronic Acid Water-Gel", skin: "oily,combination", concern: "dehydration" },
+        { name: "Dot & Key Barrier Repair Cream", brand: "Dot & Key", active: "Ceramide NP + Ectoin", skin: "sensitive,dry", concern: "redness" },
+        { name: "La Roche-Posay Double Repair", brand: "La Roche-Posay", active: "Prebiotic Water + Ceramide", skin: "sensitive,dry", concern: "redness" },
+        { name: "CeraVe PM Facial Moisturizing Lotion", brand: "CeraVe", active: "Niacinamide + Ceramides", skin: "all", concern: "acne" }
+      ],
+      sunscreens: [
+        { name: "Beauty of Joseon Relief Sun SPF50+", brand: "Beauty of Joseon", active: "Rice Extract + Niacinamide", skin: "all", concern: "all" },
+        { name: "La Roche-Posay Anthelios Fluid SPF60", brand: "La Roche-Posay", active: "Mineral Zinc Oxide", skin: "sensitive,oily", concern: "all" },
+        { name: "CeraVe AM Facial Lotion SPF 30", brand: "CeraVe", active: "Ceramides + Mineral Shield", skin: "all", concern: "dehydration" }
+      ]
+    };
+
+    function simulateRegimen() {
+      const skin = document.getElementById('simSkinType').value;
+      const concern = document.getElementById('simConcern').value;
+      const climate = document.getElementById('simClimate').value;
+
+      let title = "Calibrated Regimen";
+      if (skin === 'oily' && concern === 'acne') title = "Purifying Sebum & Pore Clearance Protocol";
+      else if (skin === 'sensitive' || concern === 'redness') title = "Soothing Epidermal Barrier Recovery Regimen";
+      else if (skin === 'dry' || concern === 'dehydration') title = "Deep Stratum Corneum Hydration Defense";
+      else title = "Balanced Everyday Adaptive Care";
+
+      document.getElementById('simTitle').innerText = title;
+
+      // Select step items
+      const pick = (list) => {
+        let match = list.find(item => item.skin.includes(skin) && item.concern === concern);
+        if (!match) match = list.find(item => item.skin.includes(skin));
+        if (!match) match = list[0];
+        return match;
+      };
+
+      const c = pick(sampleCatalog.cleansers);
+      const t = pick(sampleCatalog.treatments);
+      const m = pick(sampleCatalog.moisturizers);
+      const s = pick(sampleCatalog.sunscreens);
+
+      const items = [
+        { step: "Step 1: Cleanser", ...c },
+        { step: "Step 2: Active Serum", ...t },
+        { step: "Step 3: Barrier Recovery", ...m },
+        { step: "Step 4: Photoprotection", ...s }
+      ];
+
+      const grid = document.getElementById('simCardsGrid');
+      grid.innerHTML = '';
+
+      items.forEach(it => {
+        const div = document.createElement('div');
+        div.style.cssText = 'background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between;';
+        div.innerHTML = `
+          <div>
+            <span class="badge badge-blue" style="font-size: 0.68rem; margin-bottom: 0.35rem;">${it.step}</span>
+            <div style="font-size: 0.75rem; color: var(--color-primary); font-weight: 700; text-transform: uppercase;">${it.brand}</div>
+            <strong style="font-size: 0.95rem; color: #F8FAFC; display: block; margin: 0.2rem 0 0.35rem 0;">${it.name}</strong>
+            <small style="color: var(--text-muted); font-size: 0.78rem;">Actives: ${it.active}</small>
+          </div>
+          <div style="margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.75rem; color: #10B981; font-weight: 600;">✓ Safe Match</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Stage 2/3</span>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      simulateRegimen();
+    });
+  </script>
+</body>
+</html>

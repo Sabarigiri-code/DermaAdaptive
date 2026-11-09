@@ -1,38 +1,55 @@
-# Java / Maven
-backend/target/
-backend/.mvn/
-*.class
-.factorypath
-.project
-.settings/
-.classpath
-
-# Python / FastAPI
-ai-service/__pycache__/
-ai-service/venv/
-ai-service/.venv/
-*.pyc
-*.pyo
-*.pyd
-
-# Node / Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.env.local
-
-# IDEs
-.idea/
-*.iml
-.vscode/
-
-# Environment secrets
+# ========================================================
+# Environment & Secrets Protection
+# ========================================================
 .env
-.env.local
-.env.*.local
+*.env
 !.env.example
+*.pem
+*.key
 
-# Local data & uploads
+# ========================================================
+# Python & Bytecode
+# ========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ========================================================
+# Testing & Caches
+# ========================================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ========================================================
+# Databases & Temp Data
+# ========================================================
+test_*.db
+eval_*.db
+*.db-journal
+
+# ========================================================
+# User Uploads & Media
+# ========================================================
 uploads/*
 !uploads/.gitkeep
+
+# ========================================================
+# IDE & System Files
+# ========================================================
+.vscode/
+.idea/
+*.iml
 .DS_Store
 Thumbs.db
+Desktop.ini

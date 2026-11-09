@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile & Preferences — DermaAdaptive</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <main class="main-content">
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: 2rem; font-weight: 800;">Profile & Skin Characteristics</h1>
+      <p style="color: var(--text-secondary);">Manage your demographic preferences and baseline skin assessment.</p>
+    </div>
+
+    <div class="grid-2">
+      <!-- Skin Profile Form -->
+      <div class="glass-card">
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>🧬</span> Skin Characteristics
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.5rem;">
+          These attributes directly calibrate the Stage 2 & 3 recommendation scoring rules.
+        </p>
+
+        <div id="skin-alert"></div>
+
+        <form id="skin-form">
+          <div class="form-group">
+            <label class="form-label" for="skin-type">Self-Reported Skin Type</label>
+            <select id="skin-type" class="form-select" required>
+              <option value="oily">Oily (excess sebum across face)</option>
+              <option value="dry">Dry (tight, flaky, lacks moisture)</option>
+              <option value="combination">Combination (oily T-zone, normal cheeks)</option>
+              <option value="normal">Normal (balanced, comfortable)</option>
+              <option value="sensitive">Sensitive (easily irritated/reactive)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sensitivity-level">Sensitivity Level</label>
+            <select id="sensitivity-level" class="form-select">
+              <option value="LOW">Low (resilient skin barrier)</option>
+              <option value="MODERATE">Moderate (occasional reactivity)</option>
+              <option value="HIGH">High (prone to stinging/erythema)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="primary-concerns">Primary Concerns (comma-separated)</label>
+            <input type="text" id="primary-concerns" class="form-input" placeholder="e.g. acne, excess_oil, redness, dehydration">
+            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 0.35rem;">
+              Suggestions: acne, excess_oil, redness, dehydration, enlarged_pores, dullness, aging
+            </span>
+          </div>
+
+          <button type="submit" id="save-skin-btn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Save Skin Profile
+          </button>
+        </form>
+      </div>
+
+      <!-- Demographic Preferences Form -->
+      <div class="glass-card">
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>⚙️</span> Lifestyle & Preferences
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.5rem;">
+          Calibrates Stage 5 budget matching and context attributes.
+        </p>
+
+        <div id="pref-alert"></div>
+
+        <form id="pref-form">
+          <div class="form-group">
+            <label class="form-label" for="user-age">Age</label>
+            <input type="number" id="user-age" class="form-input" min="10" max="120" placeholder="24">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="user-gender">Gender</label>
+            <select id="user-gender" class="form-select">
+              <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+              <option value="FEMALE">Female</option>
+              <option value="MALE">Male</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="budget-level">Budget Preference</label>
+            <select id="budget-level" class="form-select">
+              <option value="LOW">Low (&lt; $20 per product)</option>
+              <option value="MEDIUM">Medium ($12 - $45 per product)</option>
+              <option value="HIGH">High ($35+ premium formulation)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="location-city">City / Region</label>
+            <input type="text" id="location-city" class="form-input" placeholder="e.g. Chennai, Bangalore, London">
+          </div>
+
+          <button type="submit" id="save-pref-btn" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem;">
+            Save Preferences
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Context-Aware Adaptive Personalized Skincare Recommendation System &bull; B.Tech IT Final Year Project</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    async function loadProfiles() {
+      try {
+        const skinRes = await api.get('/api/skin-profile');
+        if (skinRes && skinRes.data) {
+          const d = skinRes.data;
+          if (d.selfReportedSkinType) document.getElementById('skin-type').value = d.selfReportedSkinType;
+          if (d.sensitivityLevel) document.getElementById('sensitivity-level').value = d.sensitivityLevel;
+          if (d.primaryConcerns) document.getElementById('primary-concerns').value = d.primaryConcerns;
+        }
+
+        const prefRes = await api.get('/api/profile');
+        if (prefRes && prefRes.data) {
+          const p = prefRes.data;
+          if (p.age) document.getElementById('user-age').value = p.age;
+          if (p.gender) document.getElementById('user-gender').value = p.gender;
+          if (p.budgetLevel) document.getElementById('budget-level').value = p.budgetLevel;
+          if (p.locationCity) document.getElementById('location-city').value = p.locationCity;
+        }
+      } catch (err) {
+        console.error('Failed to load profiles:', err);
+      }
+    }
+
+    document.getElementById('skin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('save-skin-btn');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+      showAlert('skin-alert', '');
+
+      try {
+        const payload = {
+          selfReportedSkinType: document.getElementById('skin-type').value,
+          sensitivityLevel: document.getElementById('sensitivity-level').value,
+          primaryConcerns: document.getElementById('primary-concerns').value.trim()
+        };
+        await api.put('/api/skin-profile', payload);
+        showAlert('skin-alert', 'Skin profile updated successfully!', 'success');
+      } catch (err) {
+        showAlert('skin-alert', err.message || 'Failed to update skin profile.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Skin Profile';
+      }
+    });
+
+    document.getElementById('pref-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('save-pref-btn');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+      showAlert('pref-alert', '');
+
+      try {
+        const payload = {
+          age: parseInt(document.getElementById('user-age').value) || null,
+          gender: document.getElementById('user-gender').value,
+          budgetLevel: document.getElementById('budget-level').value,
+          locationCity: document.getElementById('location-city').value.trim()
+        };
+        await api.put('/api/profile', payload);
+        showAlert('pref-alert', 'Preferences saved successfully!', 'success');
+      } catch (err) {
+        showAlert('pref-alert', err.message || 'Failed to save preferences.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Preferences';
+      }
+    });
+
+    loadProfiles();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1022 @@
+I am uploading the following reference/structure papers:
+
+1. AADHAVAN paper
+2. DHARANEESH paper
+3. My MAIN skincare research paper / current draft
+
+IMPORTANT:
+The AADHAVAN and DHARANEESH papers are provided ONLY as structural, formatting, organization, section-flow, mathematical-presentation, figure-placement, algorithm-presentation, and research-writing references.
+
+DO NOT copy their technical content, project ideas, domain-specific terminology, equations, results, or claims into my paper.
+
+My MAIN skincare paper is the actual source of the research topic, concepts, proposed system, and technical contribution.
+
+My research topic is:
+
+“RELIABILITY-GATED LONGITUDINAL ADAPTIVE SKINCARE RECOMMENDATION: A MULTIMODAL CONTEXT-AWARE SOFTWARE FRAMEWORK”
+
+The paper focuses on personalized skincare recommendation using multimodal evidence such as current skin information, facial analysis, historical routine information, environmental context, product/ingredient information, usage information, and user feedback.
+
+The central proposed contribution is a reliability-gated adaptive recommendation mechanism that decides how strongly a new recommendation should be updated based on the reliability and consistency of available evidence.
+
+====================================================
+1. MAIN OBJECTIVE
+====================================================
+
+Reorganize and rewrite my MAIN skincare paper into a clean IEEE-style research paper whose structure and visual flow are comparable to the uploaded AADHAVAN and DHARANEESH papers.
+
+The final paper must look like a genuine research paper, NOT like a project report.
+
+Follow these principles:
+
+- Use AADHAVAN and DHARANEESH for STRUCTURE and PRESENTATION.
+- Use my MAIN skincare paper for the actual research content.
+- Preserve the research meaning of my work.
+- Do not invent unsupported experimental results.
+- Do not claim 100% recommendation accuracy.
+- Do not claim universal superiority over all existing algorithms.
+- Clearly distinguish implementation verification from model accuracy.
+- Do not manufacture datasets, users, metrics, experiments, or performance values.
+- Wherever evidence is unavailable, write it as a proposed methodology, evaluation plan, design objective, or limitation rather than as an achieved result.
+- Maintain an academic IEEE research-writing style.
+- Use numbered equations.
+- Use numbered algorithms.
+- Use properly numbered figures and tables.
+- Use IEEE-style in-text citations such as [1], [2], [3].
+- Every important literature-derived claim must have an appropriate citation.
+- Every reference included at the end must be cited somewhere in the paper.
+- Do not include uncited references.
+- Do not leave important technical claims unsupported.
+- Avoid repetitive explanations.
+
+====================================================
+2. REQUIRED PAPER STRUCTURE
+====================================================
+
+Use the following overall structure. Adapt the wording naturally to my skincare topic, while maintaining the clear research flow visible in the uploaded papers.
+
+TITLE
+
+AUTHORS AND AFFILIATIONS
+
+ABSTRACT
+
+KEYWORDS
+
+
+I. INTRODUCTION
+
+A. Background and Motivation
+
+Explain:
+- growth of AI-assisted skincare systems
+- limitations of generic skincare recommendations
+- importance of skin characteristics and individual context
+- importance of product and ingredient suitability
+- importance of user history and feedback
+- limitations of static recommendation systems
+- motivation for longitudinal adaptive personalization
+
+IMPORTANT:
+There should be NO mathematical equation in this subsection.
+There should be NO figure in this subsection.
+Citations should be used heavily and correctly.
+
+
+B. Existing Problem and Research Gap
+
+Explain:
+- facial-analysis-based systems
+- content-based recommendation systems
+- collaborative filtering / neural recommendation approaches
+- multimodal approaches
+- feedback-driven approaches
+- environmental/context-aware approaches
+- limitations when evidence is missing, inconsistent, or unreliable
+- lack of a clearly defined reliability-gated longitudinal recommendation mechanism for consumer skincare support
+
+This subsection must end with a clear research gap.
+
+NO equation.
+NO figure.
+Use appropriate citations.
+
+
+C. Proposed Solution Overview
+
+Introduce the proposed reliability-gated multimodal skincare framework.
+
+Explain the overall idea in simple academic language.
+
+Explain that recommendations are not updated solely because new information is available; the system first evaluates the reliability of the available evidence.
+
+NO equation here.
+NO image here.
+
+
+D. Research Contributions
+
+Give 3–5 concise contributions, for example:
+
+1) multimodal skincare recommendation framework,
+2) reliability-aware evidence integration,
+3) longitudinal adaptive recommendation,
+4) contradiction-aware recommendation update,
+5) explainable recommendation output with reliability state.
+
+Do NOT exaggerate novelty.
+
+Explicitly acknowledge that individual components such as facial analysis, ingredient matching, contextual personalization, feedback integration, and reliability-aware methods have prior work.
+
+====================================================
+II. LITERATURE SURVEY / RELATED WORK
+====================================================
+
+Follow the literature-review style of AADHAVAN and DHARANEESH.
+
+Use these subsections:
+
+A. Facial Computer Vision and Skin Analysis
+
+Discuss relevant facial-analysis and skin-diagnosis recommendation studies.
+
+Use citations [1], [3], [7], [10], [11], [14], [16] where appropriate.
+
+
+B. Skincare Product Recommendation and Ingredient Matching
+
+Discuss:
+- content-based recommendation
+- product recommendation
+- ingredient-aware filtering
+- ontology-based approaches
+- machine-learning approaches
+
+Use [2], [6], [8], [9], [14] where appropriate.
+
+
+C. Multimodal, Collaborative and Feedback-Based Personalization
+
+Discuss:
+- collaborative filtering
+- neural collaborative filtering
+- multimodal information
+- user history
+- feedback
+- environmental/context information
+
+Use [4], [11], [12], [13] and other relevant references where appropriate.
+
+
+D. Reliability, Adaptive Recommendation and Research Gap
+
+Discuss:
+- adaptive recommendation
+- evidence quality
+- missing information
+- contradictory signals
+- reliability-aware decision systems
+- reliability-gated multimodal approaches
+
+Use [15], [16] carefully.
+
+IMPORTANT:
+Do not say that reliability gating itself is completely new if the literature demonstrates reliability-gated multimodal systems in adjacent domains.
+
+Instead explain that the contribution is the application and formulation of a reliability-gated longitudinal adaptive policy specifically for personalized consumer-skincare recommendation.
+
+
+At the end of Section II, include:
+
+TABLE I. COMPARISON OF REPRESENTATIVE EXISTING SYSTEMS AND THE PROPOSED FRAMEWORK
+
+Suggested columns:
+
+Reference
+Input Modalities
+Skin/F​​acial Analysis
+Ingredient/Product Matching
+Environmental Context
+Historical Data
+User Feedback
+Longitudinal Adaptation
+Reliability Handling
+
+Use concise entries.
+
+Do NOT give numerical rankings or “best/worst” labels.
+
+====================================================
+III. PROPOSED METHODOLOGY
+====================================================
+
+Follow the methodology presentation style of the uploaded papers.
+
+A. Goals and Design Objectives
+
+Describe:
+- personalized recommendation
+- multimodal evidence integration
+- ingredient-aware recommendation
+- longitudinal tracking
+- reliability-aware updating
+- explainability
+- safe fallback behavior
+
+NO equation.
+NO figure.
+
+
+B. System Inputs
+
+Describe the five major evidence channels:
+
+1. Current Evidence, Ec
+2. Historical Evidence, Eh
+3. Environmental Evidence, Ee
+4. Usage Evidence, Eu
+5. Feedback Evidence, Ef
+
+Explain what each represents.
+
+NO equation yet.
+
+
+C. Proposed System Architecture
+
+INSERT FIGURE 1 HERE.
+
+FIGURE 1 MUST BE A HIGH-LEVEL SYSTEM ARCHITECTURE.
+
+The architecture should visually contain:
+
+User
+↓
+User Profile / Skin Information
+↓
+Facial Analysis
+↓
+Product and Ingredient Database
+↓
+Environmental Context
+↓
+Historical Routine / Usage History
+↓
+User Feedback
+↓
+Base Recommendation Engine
+↓
+Reliability Assessment
+↓
+Reliability Gate
+↙              ↘
+Adaptive Update     Retain Previous Recommendation
+↓
+Final Personalized Recommendation
+↓
+Longitudinal Tracking
+↓
+Feedback Loop
+
+The figure must be professionally designed and readable in IEEE two-column format.
+
+After the figure, explain every major layer.
+
+Use caption format:
+
+Fig. 1. High-level architecture of the proposed multimodal reliability-gated longitudinal skincare recommendation framework.
+
+
+D. System Workflow
+
+INSERT FIGURE 2 HERE.
+
+FIGURE 2 MUST SHOW THE PROCESS FLOW:
+
+Input Collection
+→ Data Normalization
+→ Evidence Evaluation
+→ Consistency Check
+→ Base Recommendation
+→ Reliability Score
+→ Reliability Gate
+→ Adaptive Update / Retain Previous
+→ Final Recommendation
+→ User Feedback
+→ History Update
+
+Caption:
+
+Fig. 2. Workflow of reliability-aware longitudinal recommendation generation and feedback integration.
+
+====================================================
+IV. CORE SYSTEM MODULES
+====================================================
+
+A. User Profile and Skin Analysis Module
+
+Explain:
+- user profile
+- skin type
+- skin concerns
+- facial image analysis
+- extracted skin attributes
+
+B. Product and Ingredient Module
+
+Explain:
+- product catalogue
+- ingredient information
+- concern compatibility
+- ingredient-level filtering
+- product suitability
+
+C. Base Recommendation Module
+
+Explain how candidate products are initially ranked before reliability-based adaptation.
+
+D. Longitudinal Tracking Module
+
+Explain:
+- previously recommended products
+- routine history
+- usage duration
+- user response
+- feedback history
+- recommendation evolution over time
+
+E. Reliability-Gated Adaptive Recommendation Module
+
+This is the CENTRAL CONTRIBUTION.
+
+Clearly explain that the module determines whether new evidence should:
+- strongly update the recommendation,
+- partially update it,
+- conservatively update it,
+- or retain the previous recommendation.
+
+NO unsupported clinical claims.
+
+
+====================================================
+V. RELIABILITY-GATED ADAPTIVE RECOMMENDATION ALGORITHM
+====================================================
+
+This MUST be a dedicated research section.
+
+Follow the mathematical presentation style used in the DHARANEESH paper, where an AI component is explained first, followed by mathematical formulation and algorithm presentation.
+
+A. Evidence Representation
+
+Define:
+
+Ec = current evidence
+Eh = historical evidence
+Ee = environmental evidence
+Eu = usage evidence
+Ef = feedback evidence
+
+All evidence values must be normalized to [0,1].
+
+Explain exactly what each variable means.
+
+
+B. Evidence Reliability Normalization
+
+Use the following logic for historical evidence:
+
+N >= 3 → Eh = 1.00
+N = 2 → Eh = 0.70
+N = 1 → Eh = 0.35
+N = 0 → Eh = 0
+
+For environmental evidence:
+
+Full telemetry → Ee = 1.00
+Partial telemetry → Ee = 0.85
+Missing/unreachable → Ee = 0
+
+Explain that these are design parameters and may be tuned during validation.
+
+
+C. Consistency Factor
+
+Define the consistency factor Phi_c:
+
+Phi_c = 1.00, if evidence is consistent
+Phi_c = 0.70, if a material contradiction is detected
+
+Explain that contradiction handling prevents one conflicting signal from causing an unrestricted recommendation shift.
+
+
+D. Reliability Score
+
+MUST USE THIS EQUATION:
+
+R = (0.30Ec + 0.25Eh + 0.15Ee + 0.15Eu + 0.15Ef) × Phi_c
+
+Number this as:
+
+(1)
+
+Explain every coefficient.
+
+Do not change the formula unless there is a mathematically necessary reason and explicitly explain the change.
+
+
+E. Reliability State Mapping
+
+Include a table.
+
+TABLE II. RELIABILITY STATES AND ADAPTATION LEVELS
+
+HIGH:
+R >= 0.75
+A(R) = 1.00
+
+MEDIUM:
+0.50 <= R < 0.75
+A(R) = 0.50
+
+LOW:
+0.30 <= R < 0.50
+A(R) = 0.20
+
+INSUFFICIENT:
+R < 0.30
+A(R) = 0.00
+
+Explain that A(R) controls the strength of the recommendation update.
+
+
+F. Adaptive Recommendation Score
+
+MUST USE:
+
+S_final(p) = S_base(p) + A(R) × Delta(p)
+
+Number this as:
+
+(2)
+
+where:
+
+S_final(p) = final score of product p
+S_base(p) = initial/base recommendation score
+A(R) = adaptation factor determined by reliability
+Delta(p) = recommendation adjustment contributed by new evidence
+
+
+G. Adaptive Update
+
+Also define:
+
+Delta S(p) = A(R) × Delta(p)
+
+Number this as:
+
+(3)
+
+Explain that when A(R)=0, no new adaptive contribution is applied and the previous recommendation is retained.
+
+Do not describe this as “guaranteed optimal.”
+
+
+H. Reliability-Gated Algorithm
+
+Include a formal IEEE-style algorithm block:
+
+Algorithm 1. Reliability-Gated Longitudinal Recommendation
+
+Input:
+Current evidence, historical evidence, environmental evidence,
+usage evidence, feedback evidence, and candidate products.
+
+Output:
+Final recommendation, reliability score, reliability state,
+evidence summary, and explanation.
+
+Steps:
+
+1. Collect current, historical, environmental, usage and feedback evidence.
+2. Normalize all evidence values to the [0,1] range.
+3. Evaluate the consistency of the evidence.
+4. Compute the consistency factor Phi_c.
+5. Compute reliability score R using Equation (1).
+6. Determine the reliability state and adaptation factor A(R).
+7. Generate the base recommendation score for each candidate product.
+8. Compute the adaptive contribution using Equation (3).
+9. Update the recommendation using Equation (2).
+10. If the reliability state is INSUFFICIENT, retain the previous recommendation.
+11. Return the final recommendation together with reliability information and an evidence-based explanation.
+
+
+I. Computational Complexity
+
+Use:
+
+T_gate = O(k)
+
+where k = 5 evidence channels.
+
+Explain:
+
+The reliability gate itself performs a fixed number of weighted arithmetic operations and therefore introduces a small computational component. The dominant practical computation is expected to arise from upstream facial analysis, database retrieval, candidate generation, and recommendation processing.
+
+DO NOT claim that this proves the total system is faster than every existing approach.
+
+
+====================================================
+VI. IMPLEMENTATION AND TECHNOLOGY STACK
+====================================================
+
+Describe the actual technology stack used or proposed in my MAIN paper.
+
+Do not invent technologies that are not present in the main paper.
+
+Explain:
+- frontend
+- backend
+- database
+- facial-analysis component
+- recommendation component
+- APIs
+- authentication
+- data flow
+
+INSERT FIGURE 3 ONLY IF IT PROVIDES REAL VALUE.
+
+If page space is limited, DO NOT add unnecessary implementation figures.
+
+====================================================
+VII. EXPERIMENTAL SETUP AND EVALUATION METHODOLOGY
+====================================================
+
+A. Experimental Setup
+
+Use only actual information from my main paper.
+
+If a real dataset or complete trained-model experiment is not available, explicitly describe it as an evaluation setup or proposed protocol instead of presenting fictional results.
+
+
+B. Evaluation Metrics
+
+Include appropriate metrics such as:
+
+- Precision@K
+- Recall@K
+- NDCG@K
+- recommendation consistency
+- adaptation stability
+- missing-data robustness
+- contradiction-handling correctness
+- latency
+- functional test pass rate
+
+Explain why different algorithms cannot be compared numerically across unrelated datasets and evaluation protocols.
+
+
+C. Baseline Approaches
+
+Discuss representative approaches such as:
+
+- content-based recommendation
+- collaborative filtering
+- Neural Collaborative Filtering
+- multimodal/attention-based recommendation
+- reliability-aware approaches
+
+Comparison must be descriptive unless a common dataset and common protocol exist.
+
+Do not create fake numerical comparisons.
+
+
+====================================================
+VIII. RESULTS AND DISCUSSION
+====================================================
+
+A. Functional / Algorithm Verification
+
+If the 17/17 internal verification result is available in the main paper, describe it correctly as:
+
+“17 out of 17 defined software verification cases passed.”
+
+IMPORTANT:
+
+DO NOT call this:
+- 100% recommendation accuracy
+- 100% model accuracy
+- 100% effectiveness
+- clinical accuracy
+
+It is software verification / scenario verification only.
+
+
+B. Reliability-Gate Scenario Evaluation
+
+INSERT FIGURE 4 HERE.
+
+FIGURE 4 should be a clear chart showing the defined reliability scenarios and expected gate behavior.
+
+Suggested scenarios:
+
+1. Complete evidence
+2. Strong history
+3. Partial history
+4. Missing environment
+5. Conflicting evidence
+6. Limited feedback
+7. Insufficient evidence
+
+The chart must show expected reliability state / adaptation behavior.
+
+C. Capability Comparison
+
+INSERT FIGURE 5 HERE.
+
+This must be a descriptive capability-coverage visualization comparing representative systems across features such as:
+
+- Facial Analysis
+- Ingredient Matching
+- Environmental Context
+- Historical Information
+- User Feedback
+- Longitudinal Adaptation
+- Reliability Handling
+
+IMPORTANT:
+This is NOT an accuracy ranking.
+
+Do not label any system as:
+- best
+- worst
+- superior
+- winner
+
+Use neutral labels such as:
+“supported”, “partial”, “not reported”, or equivalent.
+
+
+D. Discussion
+
+Explain:
+- how reliability gating changes the recommendation process
+- how the framework behaves when information is incomplete
+- how contradictory evidence is handled
+- why retaining the previous recommendation can be safer than making a poorly supported update
+- practical advantages and current limitations
+
+====================================================
+IX. LIMITATIONS AND FUTURE WORK
+====================================================
+
+Discuss realistic limitations:
+
+- dataset availability
+- cold-start users
+- incomplete historical data
+- missing environmental metadata
+- image quality variation
+- user feedback sparsity
+- differences between software verification and real-world recommendation quality
+- requirement for larger controlled evaluation
+- need for common benchmark datasets for fair algorithm comparison
+
+Future work may include:
+
+- larger and more diverse datasets
+- controlled user studies
+- improved multimodal fusion
+- adaptive threshold tuning
+- stronger explainability
+- matched benchmark comparisons
+- additional longitudinal studies
+
+
+====================================================
+X. CONCLUSION
+====================================================
+
+Provide a strong but academically cautious conclusion.
+
+Summarize:
+
+- the skincare personalization problem
+- multimodal framework
+- reliability assessment
+- adaptive recommendation
+- longitudinal feedback loop
+- software verification results, if actually supported
+- remaining requirement for broader empirical validation
+
+Do not claim clinical readiness, guaranteed effectiveness, or universal superiority.
+
+
+====================================================
+3. FIGURE PLACEMENT RULES
+====================================================
+
+Use figures ONLY when they explain system structure, workflow, or results.
+
+Required:
+
+FIGURE 1 → System Architecture → Section III-C
+
+FIGURE 2 → System Workflow → Section III-D
+
+FIGURE 3 → Optional Implementation/Data Flow → Section VI
+
+FIGURE 4 → Reliability-Gate Scenario Verification → Section VIII-B
+
+FIGURE 5 → Capability Coverage Comparison → Section VIII-C
+
+Do NOT randomly insert images.
+
+Do NOT place an image where a mathematical equation or table is more appropriate.
+
+All figures must:
+- have IEEE-style captions
+- be referenced in the text
+- be numbered sequentially
+- be readable in two-column format
+- directly support the surrounding discussion
+
+
+====================================================
+4. EQUATION PLACEMENT RULES
+====================================================
+
+Do not scatter equations throughout the paper.
+
+Use equations only where they explain the proposed technical method.
+
+Required equations:
+
+(1) Reliability Score
+
+R = (0.30Ec + 0.25Eh + 0.15Ee + 0.15Eu + 0.15Ef) × Phi_c
+
+(2) Final Recommendation Score
+
+S_final(p) = S_base(p) + A(R) × Delta(p)
+
+(3) Adaptive Contribution
+
+Delta S(p) = A(R) × Delta(p)
+
+(4) Computational Complexity
+
+T_gate = O(k)
+
+If another mathematical equation is genuinely necessary, add it only if it is supported by the actual methodology.
+
+Every equation must:
+- have a number
+- be referenced in the text
+- define all variables immediately after it
+- use mathematically consistent notation
+- not exist merely for appearance
+
+
+====================================================
+5. CITATION REQUIREMENTS
+====================================================
+
+Use IEEE citation style:
+
+[1], [2], [3], ...
+
+Citations must appear immediately or naturally after the supported claim.
+
+Do not cite an unrelated paper merely to increase citation count.
+
+Do not cite every sentence mechanically.
+
+Group citations where appropriate.
+
+When discussing a specific method, cite the paper that actually presents that method.
+
+All 16 reference papers below should be considered part of the working reference set.
+
+
+====================================================
+6. REFERENCE PAPERS / WORKING BIBLIOGRAPHY
+====================================================
+
+[1]
+Sindhu A., Suresh A., Shaila S.G., Bindu B., Akshaya B., Priyanka P.,
+“Personalized Skincare Recommender System Using Deep Learning,”
+2025 ICAECA.
+DOI: 10.1109/ICAECA63854.2025.11012227.
+
+[2]
+M. Vinutha, R. B. Dayananda, A. Kamath,
+“Personalized Skincare Product Recommendation System Using Content-Based Machine Learning,”
+2024 CONIT.
+DOI: 10.1109/CONIT61985.2024.10626458.
+
+[3]
+Nirupama G. N. and Sandeep Kumar Hegde,
+“A Multi Modal Deep Learning and NLP Driven Framework for Automated Skin Concern Analysis with Personalized Skincare Recommendations,”
+2026 ESIC.
+DOI: 10.1109/ESIC68176.2026.11496207.
+
+[4]
+H. M. W. T. C. B. Samarakoon et al.,
+“Facial Skincare Product Suggestion with Product Popularity and Post Recommendation Care,”
+2023 IISEC.
+DOI: 10.1109/IISEC59749.2023.10391033.
+
+[5]
+I. Perumal et al.,
+“AI-Driven Personalized Skincare Recommendations,”
+2025 ICEARS.
+DOI: 10.1109/ICEARS64219.2025.10940359.
+
+[6]
+R. Chouhan and S. Barde,
+“A Review on Cosmetic Product Recommendation Using Deep Learning,”
+2024 ICSCSA.
+DOI: 10.1109/ICSCSA64454.2024.00009.
+
+[7]
+O. Senevirathna, S. Rathnayake, T. Thilakarthna,
+“Facial Diagnosis Skin Care and Makeup Recommendation Using Advanced Deep Learning Techniques,”
+2024 ICAC.
+DOI: 10.1109/ICAC64487.2024.10851095.
+
+[8]
+M. Hansanie and T. Silva,
+“Ontology based Machine Learning Approach for Facial Skincare Products Recommendation,”
+2024 ICIPRoB.
+DOI: 10.1109/ICIPRoB62548.2024.10543444.
+
+[9]
+S. Nikam et al.,
+“Cosmetics and Skincare Recommendation Based on Skin Characteristics using Machine Learning Techniques,”
+2025 ICCUBEA.
+DOI: 10.1109/ICCUBEA65967.2025.11284176.
+
+[10]
+S. Shinde, A. Nimbalkar, P. Gurav,
+“AI-Driven Skincare Recommendation System Using Facial Analysis,”
+International Research Journal of Engineering and Applied Humanities (IRJAEH),
+2026, Vol. 4, No. 6, pp. 4218–4221.
+DOI: 10.47392/IRJAEH.2026.0547.
+
+[11]
+Y.-J. Lee and C.-A. Lee,
+“Development and Evaluation of a Mobile-based Skincare Recommendation System Using Facial Analysis,”
+Sensors & Materials,
+Vol. 37, No. 8, pp. 3773–3784, 2025.
+DOI: 10.18494/SAM5556.
+
+[12]
+T. A. Manurung and Z. K. A. Baizal,
+“The Usage of Neural Collaborative Filtering in Enhancing Personalized Skincare Recommendation,”
+2024 ICoDSA,
+pp. 375–379.
+DOI: 10.1109/ICoDSA62899.2024.10651734.
+
+[13]
+Jiayue Liu and Jiarui Shen,
+“Artificial Intelligence-Based Decision Support System for Personalized Cosmetic Product Recommendation Using Multisource Data,”
+Data and Metadata,
+Vol. 5, Article 1403, 2026.
+DOI: 10.56294/dm20261403.
+
+[14]
+Abdul Khadeer and Sana Tabassum,
+“DermalSense AI: An Explainable Framework for Personalized Skincare Recommendation,”
+International Journal of Engineering and Science Research,
+Vol. 16, No. 3, pp. 128–136, 2026.
+
+[15]
+Mhd. Furqan, Ahmad Fakhri Ab. Nasir, Agus Perdana Windarto, T. H. F. Harumy,
+“Reliability-Gated Multimodal Fusion Algorithm for Teledermatology Under Missing and Corrupted Metadata,”
+IEEE Access,
+Vol. 14, pp. 117124–117136, 2026.
+DOI: 10.1109/ACCESS.2026.3717721.
+
+[16]
+Muhammad Muhtasim Shahriar, Abdullah Mohammad Sayem, Tze Hui Liew, M. F. Mridha, Md. Mahiuddin,
+“SkinAgent AI: A Safety-Grounded Multimodal Agentic Framework for Non-Diagnostic Skincare Support,”
+arXiv:2609.29341, 2026.
+
+
+====================================================
+7. IMPORTANT LITERATURE INTERPRETATION
+====================================================
+
+Do NOT present the proposed work as if all components are individually novel.
+
+The literature already contains work on:
+- facial skin analysis
+- skincare product recommendation
+- ingredient-based filtering
+- collaborative recommendation
+- neural collaborative filtering
+- environmental/context-aware recommendation
+- multimodal recommendation
+- user feedback
+- longitudinal/adaptive recommendation
+- reliability-aware multimodal decision systems
+
+The paper's contribution should therefore be framed as:
+
+A specific reliability-gated longitudinal adaptive recommendation policy for consumer skincare support that combines multiple evidence channels and controls recommendation updates according to evidence reliability and consistency.
+
+Reliability gating itself should NOT be claimed as a completely new concept because [15] demonstrates reliability-gated multimodal fusion in an adjacent teledermatology context.
+
+====================================================
+8. RESULTS INTEGRITY
+====================================================
+
+This is extremely important.
+
+Never invent:
+
+- dataset size
+- model accuracy
+- precision
+- recall
+- F1
+- latency
+- user count
+- experiment count
+- clinical validation
+- recommendation effectiveness
+- superiority claims
+
+If an actual result exists in my MAIN paper, report it exactly and identify what was actually measured.
+
+The 17/17 verification result, if used, must be described as software/system scenario verification and NOT as model accuracy.
+
+For cross-paper comparison, explain that numerical comparison is not directly valid when papers use different datasets, evaluation protocols, tasks, or metrics.
+
+Use descriptive comparison and clearly state this limitation.
+
+
+====================================================
+9. IEEE WRITING AND PRESENTATION
+====================================================
+
+The final paper must resemble the uploaded papers in presentation quality:
+
+- IEEE-style numbered sections
+- subsection hierarchy
+- compact academic paragraphs
+- mathematical formulations where appropriate
+- numbered algorithms
+- meaningful figures
+- meaningful tables
+- figure captions
+- table captions
+- proper citation style
+- coherent transition between sections
+- formal technical writing
+- no conversational wording
+- no unnecessary bullet-heavy project-report style
+
+Do not make every section look identical.
+
+Use:
+paragraphs for research discussion,
+tables for comparison,
+figures for architecture/workflow/results,
+equations for mathematical models,
+algorithms for procedural logic.
+
+
+====================================================
+10. FINAL QUALITY CHECK
+====================================================
+
+Before producing the final paper, verify all of the following:
+
+1. The structure follows the organization quality of AADHAVAN and DHARANEESH.
+2. The technical content remains specific to my skincare project.
+3. The reliability-gated algorithm is mathematically consistent.
+4. All equations are numbered and explained.
+5. All figures appear only where they are useful.
+6. Every figure is referenced in the text.
+7. Every table is referenced in the text.
+8. Every important literature claim has a citation.
+9. All included references are cited.
+10. All 16 listed references are incorporated appropriately.
+11. No fake numerical results are introduced.
+12. No unsupported “100% accuracy” claim is made.
+13. 17/17, if used, is explicitly called software verification rather than accuracy.
+14. No universal superiority claim is made.
+15. The distinction between established literature and the proposed contribution is clear.
+16. The paper reads like a research paper, not a final-year project report.
+17. The flow from INTRODUCTION → LITERATURE → METHODOLOGY → ARCHITECTURE → MODULES → ALGORITHM → IMPLEMENTATION → EVALUATION → RESULTS → LIMITATIONS → CONCLUSION is logical.
+18. The figures, equations, tables, algorithms and citations are placed naturally rather than mechanically.
+
+MOST IMPORTANT:
+DO NOT simply copy the section content from AADHAVAN or DHARANEESH.
+
+Instead:
+USE THEIR PAPER STRUCTURE AS THE TEMPLATE,
+USE MY MAIN SKINCARE PAPER AS THE SOURCE OF CONTENT,
+AND BUILD A NEW, COHERENT, RESEARCH-STYLE PAPER AROUND MY PROPOSED RELIABILITY-GATED LONGITUDINAL ADAPTIVE SKINCARE RECOMMENDATION FRAMEWORK.
