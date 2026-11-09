@@ -20,13 +20,13 @@
           <span>🛡️ STAGE 1: HARD SAFETY FILTERING</span>
         </div>
         <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em;">Safety Blacklist & Allergens</h1>
-        <p style="color: var(--text-secondary); max-width: 680px; font-size: 0.95rem; margin-top: 0.25rem;">
+        <p style="color: var(--text-muted); max-width: 680px; font-size: 0.95rem; margin-top: 0.25rem;">
           Strict 0-tolerance hard filtering. Any cosmetic formulation containing restricted actives is automatically disqualified before scoring stages.
         </p>
       </div>
 
       <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 0.85rem 1.25rem; border-radius: var(--radius-md); text-align: right;">
-        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Active Blacklist</span>
+        <span style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Active Blacklist</span>
         <div id="restrictionCount" style="font-size: 1.8rem; font-weight: 800; color: #F87171;">0</div>
       </div>
     </div>
@@ -37,7 +37,7 @@
         <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
           <span>➕</span> Add Ingredient Restriction
         </h2>
-        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.5rem;">
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem;">
           Choose an ingredient from the dermatological database and record your restriction reason.
         </p>
 
@@ -63,9 +63,9 @@
           </div>
 
           <div id="ingredient-preview-card" style="display: none; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
-            <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase;">Ingredient Details</div>
+            <div style="font-size: 0.82rem; color: var(--text-dim); text-transform: uppercase;">Ingredient Details</div>
             <div id="preview-name" style="font-weight: 700; font-size: 1.05rem; margin-top: 0.2rem;">--</div>
-            <p id="preview-desc" style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;"></p>
+            <p id="preview-desc" style="font-size: 0.85rem; color: var(--text-muted); margin: 0.35rem 0;"></p>
             <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
               <span id="preview-comedogenic" class="badge">Comedogenic: 0</span>
               <span id="preview-irritancy" class="badge">Irritancy: 0</span>
@@ -85,14 +85,14 @@
             <span class="badge badge-red">Deterministic Guarantee</span>
           </div>
           <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;">How Stage 1 Hard-Filtering Works</h3>
-          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+          <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
             Unlike heuristic AI models that only apply soft penalties, DermaAdaptive enforces a mathematically rigorous hard constraint:
           </p>
           <div style="background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-family: monospace; font-size: 0.85rem; color: #FCA5A5; margin-bottom: 1rem;">
             IF (product.ingredients ∩ user.restrictions ≠ ∅)<br>
             THEN candidate.status = EXCLUDED (Score = 0)
           </div>
-          <ul style="color: var(--text-secondary); font-size: 0.88rem; padding-left: 1.25rem; line-height: 1.6;">
+          <ul style="color: var(--text-muted); font-size: 0.88rem; padding-left: 1.25rem; line-height: 1.6;">
             <li>Zero allergic breaches across all generated routines.</li>
             <li>Protects against common allergens like Artificial Fragrance.</li>
             <li>Eliminates high-comedogenic triggers like Isopropyl Myristate for acne-prone skin.</li>
@@ -115,13 +115,13 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
         <div>
           <h2 style="font-size: 1.35rem; font-weight: 700;">Active Restricted Ingredients</h2>
-          <p style="color: var(--text-secondary); font-size: 0.88rem;">Products containing these ingredients will never appear in your recommendations.</p>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Products containing these ingredients will never appear in your recommendations.</p>
         </div>
         <button onclick="loadRestrictions()" class="btn btn-secondary btn-sm">Refresh List</button>
       </div>
 
       <div id="restrictions-container">
-        <p style="color: var(--text-muted); padding: 2rem 0; text-align: center;">Loading restrictions...</p>
+        <p style="color: var(--text-dim); padding: 2rem 0; text-align: center;">Loading restrictions...</p>
       </div>
     </div>
   </main>
@@ -152,7 +152,7 @@
         list.forEach(ing => {
           const opt = document.createElement('option');
           opt.value = ing.id;
-          opt.innerText = `${ing.inciName || ing.inci_name} (${ing.commonName || ing.common_name || 'Active'})`;
+          opt.innerText = (ing.inciName || ing.inci_name) + ' (' + (ing.commonName || ing.common_name || 'Active') + ')';
           select.appendChild(opt);
         });
       } catch (err) {
@@ -171,19 +171,19 @@
       const ing = ingredientsCache.find(i => i.id === id);
       if (ing) {
         preview.style.display = 'block';
-        document.getElementById('preview-name').innerText = `${ing.inciName || ing.inci_name} — ${ing.commonName || ing.common_name || ''}`;
+        document.getElementById('preview-name').innerText = (ing.inciName || ing.inci_name) + ' — ' + (ing.commonName || ing.common_name || '');
         document.getElementById('preview-desc').innerText = ing.functionDescription || ing.function_description || 'Cosmetic active agent.';
 
         const cRating = ing.comedogenicRating !== undefined ? ing.comedogenicRating : (ing.comedogenic_rating || 0);
         const iRating = ing.irritancyRating !== undefined ? ing.irritancyRating : (ing.irritancy_rating || 0);
 
         const cBadge = document.getElementById('preview-comedogenic');
-        cBadge.innerText = `Comedogenic: ${cRating}/5`;
-        cBadge.className = `badge ${cRating > 2 ? 'badge-red' : (cRating > 0 ? 'badge-orange' : 'badge-green')}`;
+        cBadge.innerText = 'Comedogenic: ' + cRating + '/5';
+        cBadge.className = 'badge ' + (cRating > 2 ? 'badge-red' : (cRating > 0 ? 'badge-orange' : 'badge-green'));
 
         const iBadge = document.getElementById('preview-irritancy');
-        iBadge.innerText = `Irritancy: ${iRating}/5`;
-        iBadge.className = `badge ${iRating > 1 ? 'badge-red' : 'badge-green')}`;
+        iBadge.innerText = 'Irritancy: ' + iRating + '/5';
+        iBadge.className = 'badge ' + (iRating > 1 ? 'badge-red' : 'badge-green');
       }
     });
 
@@ -198,75 +198,60 @@
         countEl.innerText = list.length;
 
         if (list.length === 0) {
-          container.innerHTML = `
-            <div style="text-align: center; padding: 3rem 1rem;">
-              <span style="font-size: 2.5rem;">✨</span>
-              <h4 style="margin-top: 0.5rem; font-size: 1.1rem;">No Active Restrictions</h4>
-              <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 420px; margin: 0.25rem auto 0 auto;">
-                You have not restricted any ingredients yet. All safe formulations in the catalog are currently eligible for recommendation.
-              </p>
-            </div>
-          `;
+          container.innerHTML = '<div style="text-align: center; padding: 3rem 1rem;">' +
+            '<span style="font-size: 2.5rem;">✨</span>' +
+            '<h4 style="margin-top: 0.5rem; font-size: 1.1rem;">No Active Restrictions</h4>' +
+            '<p style="color: var(--text-dim); font-size: 0.88rem; max-width: 420px; margin: 0.25rem auto 0 auto;">' +
+            'You have not restricted any ingredients yet. All safe formulations in the catalog are currently eligible for recommendation.' +
+            '</p>' +
+            '</div>';
           return;
         }
 
-        let html = `
-          <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
-              <thead>
-                <tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">
-                  <th style="padding: 0.75rem 1rem;">Ingredient</th>
-                  <th style="padding: 0.75rem 1rem;">Safety Ratings</th>
-                  <th style="padding: 0.75rem 1rem;">Exclusion Reason</th>
-                  <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-        `;
+        let html = '<div style="overflow-x: auto;">' +
+          '<table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">' +
+          '<thead>' +
+          '<tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase;">' +
+          '<th style="padding: 0.75rem 1rem;">Ingredient</th>' +
+          '<th style="padding: 0.75rem 1rem;">Safety Ratings</th>' +
+          '<th style="padding: 0.75rem 1rem;">Exclusion Reason</th>' +
+          '<th style="padding: 0.75rem 1rem; text-align: right;">Action</th>' +
+          '</tr>' +
+          '</thead>' +
+          '<tbody>';
 
         list.forEach(r => {
           const cRating = r.comedogenicRating !== undefined ? r.comedogenicRating : (r.comedogenic_rating || 0);
           const iRating = r.irritancyRating !== undefined ? r.irritancyRating : (r.irritancy_rating || 0);
+          const cClass = cRating > 2 ? 'badge-red' : (cRating > 0 ? 'badge-orange' : 'badge-green');
+          const iClass = iRating > 1 ? 'badge-red' : 'badge-green';
 
-          html += `
-            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
-              <td style="padding: 1rem;">
-                <div style="font-weight: 700; color: #F8FAFC;">${r.ingredientInciName || r.ingredient_inci_name || 'Active'}</div>
-                <small style="color: var(--text-muted); font-size: 0.8rem;">${r.ingredientCommonName || r.ingredient_common_name || ''}</small>
-              </td>
-              <td style="padding: 1rem;">
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                  <span class="badge ${cRating > 2 ? 'badge-red' : (cRating > 0 ? 'badge-orange' : 'badge-green')}" style="font-size: 0.7rem;">
-                    Comedogenic: ${cRating}
-                  </span>
-                  <span class="badge ${iRating > 1 ? 'badge-red' : 'badge-green'}" style="font-size: 0.7rem;">
-                    Irritancy: ${iRating}
-                  </span>
-                </div>
-              </td>
-              <td style="padding: 1rem;">
-                <span class="badge badge-red" style="font-size: 0.75rem; text-transform: none; letter-spacing: normal;">
-                  ${r.reason || 'Restricted by user'}
-                </span>
-              </td>
-              <td style="padding: 1rem; text-align: right;">
-                <button onclick="deleteRestriction(${r.id})" class="btn btn-danger btn-sm">
-                  Remove
-                </button>
-              </td>
-            </tr>
-          `;
+          html += '<tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">' +
+            '<td style="padding: 1rem;">' +
+            '<div style="font-weight: 700; color: #F8FAFC;">' + (r.ingredientInciName || r.ingredient_inci_name || 'Active') + '</div>' +
+            '<small style="color: var(--text-dim); font-size: 0.8rem;">' + (r.ingredientCommonName || r.ingredient_common_name || '') + '</small>' +
+            '</td>' +
+            '<td style="padding: 1rem;">' +
+            '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
+            '<span class="badge ' + cClass + '" style="font-size: 0.7rem;">Comedogenic: ' + cRating + '</span>' +
+            '<span class="badge ' + iClass + '" style="font-size: 0.7rem;">Irritancy: ' + iRating + '</span>' +
+            '</div>' +
+            '</td>' +
+            '<td style="padding: 1rem;">' +
+            '<span class="badge badge-red" style="font-size: 0.75rem; text-transform: none; letter-spacing: normal;">' +
+            (r.reason || 'Restricted by user') +
+            '</span>' +
+            '</td>' +
+            '<td style="padding: 1rem; text-align: right;">' +
+            '<button onclick="deleteRestriction(' + r.id + ')" class="btn btn-danger btn-sm">Remove</button>' +
+            '</td>' +
+            '</tr>';
         });
 
-        html += `
-              </tbody>
-            </table>
-          </div>
-        `;
-
+        html += '</tbody></table></div>';
         container.innerHTML = html;
       } catch (err) {
-        container.innerHTML = `<div class="alert alert-error">Failed to load restrictions: ${err.message}</div>`;
+        container.innerHTML = '<div class="alert alert-error">Failed to load restrictions: ' + err.message + '</div>';
       }
     }
 
@@ -306,7 +291,7 @@
       if (!confirm('Remove this ingredient from your safety restriction blacklist?')) return;
 
       try {
-        await api.delete(`/api/restrictions/${id}`);
+        await api.delete('/api/restrictions/' + id);
         await loadRestrictions();
       } catch (err) {
         alert('Failed to remove restriction: ' + err.message);
@@ -315,4 +300,3 @@
   </script>
 </body>
 </html>
-
