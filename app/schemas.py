@@ -37,6 +37,15 @@ class UserResponse(BaseModel):
     id: int
     email: str
     full_name: str
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    country_code: Optional[str] = None
+    mobile_number: Optional[str] = None
+    email_verified: bool = False
+    email_updates_opt_in: bool = False
+    terms_accepted: bool = False
+    auth_provider: str = "local"
+    avatar_url: Optional[str] = None
     role: str
     is_active: bool = True
 
@@ -48,6 +57,90 @@ class AuthResponse(BaseModel):
     access_token: Optional[str] = None
     token_type: str = "Bearer"
     user: UserResponse
+
+
+class CountryCodeDto(BaseModel):
+    iso: str
+    name: str
+    dial_code: str
+    example: str
+
+
+class AuthConfigResponse(BaseModel):
+    google_enabled: bool
+    google_client_id: Optional[str] = None
+    email_otp_enabled: bool
+    otp_expire_seconds: int
+    resend_cooldown_seconds: int
+    countries: List[CountryCodeDto]
+
+
+class SendOtpRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=150)
+    purpose: str = Field("register", pattern="^(register|email_auth)$")
+    first_name: Optional[str] = Field(None, max_length=60)
+
+
+class SendOtpResponse(BaseModel):
+    success: bool = True
+    message: str
+    email: str
+    expires_in_seconds: int
+    resend_cooldown_seconds: int
+    account_exists: bool = False
+
+
+class VerifyOtpRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=150)
+    otp: str = Field(..., min_length=4, max_length=10)
+    purpose: str = Field("email_auth", pattern="^(register|email_auth)$")
+
+
+class VerifyOtpResponse(BaseModel):
+    success: bool = True
+    message: str
+    verified: bool
+    account_exists: bool
+    email: str
+    verification_token: Optional[str] = None
+    auth: Optional[AuthResponse] = None
+
+
+class OtpRegisterRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    first_name: str = Field(..., min_length=1, max_length=60, alias="firstName")
+    last_name: str = Field(..., min_length=1, max_length=60, alias="lastName")
+    email: str = Field(..., min_length=3, max_length=150)
+    country_iso: str = Field("IN", min_length=2, max_length=4, alias="countryIso")
+    mobile_number: str = Field(..., min_length=4, max_length=30, alias="mobileNumber")
+    otp: Optional[str] = Field(None, min_length=4, max_length=10)
+    verification_token: Optional[str] = Field(None, alias="verificationToken")
+    email_updates_opt_in: bool = Field(False, alias="emailUpdatesOptIn")
+    terms_accepted: bool = Field(..., alias="termsAccepted")
+
+
+class DeleteAccountRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    confirmation_text: str = Field(..., min_length=1, max_length=20, alias="confirmationText")
+    confirm_email: str = Field(..., min_length=3, max_length=150, alias="confirmEmail")
+    current_password: Optional[str] = Field(None, max_length=255, alias="currentPassword")
+
+
+class DeleteAccountResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    success: bool = True
+    message: str
+    deleted_photos_count: int = Field(0, alias="deletedPhotosCount")
+    skipped_photos_count: int = Field(0, alias="skippedPhotosCount")
+
+
+class GoogleAuthRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id_token: str = Field(..., min_length=10, alias="idToken")
 
 
 class HealthResponse(BaseModel):
@@ -222,6 +315,7 @@ class SkinFeatureItem(BaseModel):
 class FaceAnalysisResult(BaseModel):
     success: bool
     image_quality_score: float
+    image_quality_label: Optional[str] = None
     skin_type: str
     features: List[SkinFeatureItem]
     detected_concerns: List[str]
@@ -243,6 +337,20 @@ class SkinAnalysisHistoryItemDto(BaseModel):
     concerns: List[str] = []
     created_at: str = Field(..., alias="createdAt")
     features: List[SkinFeatureItem] = []
+    has_photo: bool = Field(False, alias="hasPhoto")
+    photo_status: str = Field("in_memory", alias="photoStatus")
+
+
+class DeleteAnalysisPhotoResponseDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    analysis_id: int = Field(..., alias="analysisId")
+    status: str  # deleted, missing, in_memory_only, already_cleared
+    file_deleted: bool = Field(..., alias="fileDeleted")
+    path_cleared: bool = Field(..., alias="pathCleared")
+    metrics_preserved: bool = Field(True, alias="metricsPreserved")
+    progress_preserved: bool = Field(True, alias="progressPreserved")
+    recommendations_preserved: bool = Field(True, alias="recommendationsPreserved")
 
 
 class FeatureDeltaDto(BaseModel):
@@ -269,6 +377,11 @@ class ProgressSummaryDto(BaseModel):
     overall_status: str = Field("baseline_established", alias="overallStatus")
     message: str
     history_points: List[dict] = Field([], alias="historyPoints")
+
+
+class EnvironmentLocationRequest(BaseModel):
+    latitude: float = Field(..., ge=-90.0, le=90.0)
+    longitude: float = Field(..., ge=-180.0, le=180.0)
 
 
 class EnvironmentContextDto(BaseModel):
@@ -352,6 +465,8 @@ class AdaptiveEvidenceBreakdownDto(BaseModel):
     usage_evidence: float = Field(..., alias="usageEvidence")
     feedback_evidence: float = Field(..., alias="feedbackEvidence")
     is_contradictory: bool = Field(False, alias="isContradictory")
+    contradiction_score: float = Field(0.0, alias="contradictionScore")
+    consistency_factor: float = Field(1.0, alias="consistencyFactor")
 
 
 class AdaptiveRecommendationResultDto(BaseModel):
@@ -371,3 +486,101 @@ class AdaptiveRecommendationResultDto(BaseModel):
     final_recommendation: RecommendationResponseDto = Field(..., alias="finalRecommendation")
     explanation: str
     timestamp: str
+
+
+# -------------------------------------------------------------
+# Saved Routines (reuses existing Routine & RoutineItem models)
+# -------------------------------------------------------------
+class SaveRoutineRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    routine_type: str = Field(..., alias="routineType")  # AM, PM
+    name: Optional[str] = Field(None, max_length=100)
+    recommendation_id: Optional[int] = Field(None, alias="recommendationId")
+    product_ids: Optional[List[int]] = Field(None, alias="productIds")
+
+
+class RoutineItemDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: int
+    product_id: int = Field(..., alias="productId")
+    product_name: str = Field(..., alias="productName")
+    brand: Optional[str] = None
+    category_name: Optional[str] = Field(None, alias="categoryName")
+    order_index: int = Field(..., alias="orderIndex")
+    instructions: Optional[str] = None
+
+
+class RoutineDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: int
+    name: str
+    routine_type: str = Field(..., alias="routineType")
+    is_active: bool = Field(True, alias="isActive")
+    created_at: str = Field(..., alias="createdAt")
+    updated_at: str = Field(..., alias="updatedAt")
+    items: List[RoutineItemDto] = []
+
+
+class LogRoutineUsedRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    log_date: Optional[date] = Field(
+        default_factory=lambda: datetime.now(timezone.utc).date(),
+        alias="logDate",
+    )
+    time_of_day: Optional[str] = Field(None, alias="timeOfDay")
+    notes: Optional[str] = Field(None, max_length=255)
+
+
+class LogRoutineUsedResponseDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    routine_id: int = Field(..., alias="routineId")
+    routine_name: str = Field(..., alias="routineName")
+    log_date: str = Field(..., alias="logDate")
+    time_of_day: str = Field(..., alias="timeOfDay")
+    logged_count: int = Field(..., alias="loggedCount")
+    skipped_count: int = Field(..., alias="skippedCount")
+    already_logged: bool = Field(False, alias="alreadyLogged")
+    logs: List[UsageLogDto] = []
+
+
+class ReplaceRoutineItemRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    old_product_id: int = Field(..., alias="oldProductId")
+    new_product_id: int = Field(..., alias="newProductId")
+
+
+# -------------------------------------------------------------
+# Safe Product Alternative Finder
+# -------------------------------------------------------------
+class ProductAlternativeDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    product: ProductDto
+    match_score: float = Field(..., alias="matchScore")
+    slot_suitability_score: Optional[float] = Field(None, alias="slotSuitabilityScore")
+    within_budget: bool = Field(True, alias="withinBudget")
+    safety_status: str = Field("SAFE", alias="safetyStatus")
+    reasons: List[str] = []
+
+
+class ProductAlternativesResponseDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    target_product: ProductDto = Field(..., alias="targetProduct")
+    target_status: str = Field(..., alias="targetStatus")
+    target_exclusion_reasons: List[str] = Field(default_factory=list, alias="targetExclusionReasons")
+    category_name: Optional[str] = Field(None, alias="categoryName")
+    slot: Optional[str] = None
+    user_skin_type: str = Field(..., alias="userSkinType")
+    user_budget_level: str = Field(..., alias="userBudgetLevel")
+    alternatives: List[ProductAlternativeDto] = []
+    excluded_by_restriction_count: int = Field(0, alias="excludedByRestrictionCount")
+    excluded_by_breakout_count: int = Field(0, alias="excludedByBreakoutCount")
+    excluded_by_budget_count: int = Field(0, alias="excludedByBudgetCount")
+    excluded_by_slot_count: int = Field(0, alias="excludedBySlotCount")

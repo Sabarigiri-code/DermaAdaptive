@@ -4,7 +4,230 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — DermaAdaptive</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .adherence-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .adherence-stat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+    }
+
+    .adherence-stat-label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .adherence-stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 0.2rem;
+      color: var(--text-main, #F8FAFC);
+    }
+
+    .adherence-calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .adherence-day-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .adherence-day-card.is-today {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .adherence-day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .adherence-day-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main, #F8FAFC);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .adherence-today-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #6EE7B7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.08rem 0.38rem;
+      border-radius: 999px;
+    }
+
+    .adherence-day-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: -0.25rem;
+    }
+
+    .adherence-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      padding: 0.3rem 0.45rem;
+      border-radius: var(--radius-xs, 6px);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+    }
+
+    .adherence-slot-row.logged-am {
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.38);
+      background: rgba(245, 158, 11, 0.1);
+      font-weight: 700;
+    }
+
+    .adherence-slot-row.logged-pm {
+      color: #C4B5FD;
+      border-color: rgba(192, 132, 252, 0.38);
+      background: rgba(192, 132, 252, 0.1);
+      font-weight: 700;
+    }
+
+    .adherence-missing-slot {
+      font-size: 0.68rem;
+      color: #FDBA74;
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      border-radius: var(--radius-xs, 6px);
+      padding: 0.2rem 0.4rem;
+      text-align: center;
+    }
+
+    .adherence-notice {
+      margin-top: 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 0.65rem 0.85rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .adherence-disclaimer {
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 980px) {
+      .adherence-calendar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .adherence-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .adherence-calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Scoped fix: prevent Routine Slot & Application Date overflow in Log Product Usage card */
+    .usage-log-card {
+      min-width: 0;
+    }
+
+    .usage-log-card .form-select,
+    .usage-log-card .form-input {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .usage-meta-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .usage-meta-grid .form-group {
+      min-width: 0;
+    }
+
+    #btn-choose-photo:focus-visible {
+      outline: 2px solid var(--primary, #10B981);
+      outline-offset: 2px;
+    }
+
+    /* Accessible disabled & focus-visible states for #btn-analyze */
+    #btn-analyze:disabled,
+    #btn-analyze:disabled:hover {
+      background: #1F2937;
+      color: #9CA3AF;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+      opacity: 0.78;
+      filter: grayscale(0.65);
+    }
+
+    #btn-analyze:not(:disabled):focus-visible {
+      outline: 2px solid var(--primary, #10B981);
+      outline-offset: 2px;
+    }
+
+    #usage-date {
+      color-scheme: dark;
+    }
+
+    #usage-date::-webkit-calendar-picker-indicator {
+      opacity: 0.9;
+      cursor: pointer;
+    }
+
+    #usage-date::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    #feedback-breakout {
+      color-scheme: dark;
+      accent-color: #EF4444;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
 </head>
 <body>
   <div id="navbar-container"></div>
@@ -88,10 +311,19 @@
           <p id="env-location-text" style="color: var(--text-secondary); font-size: 0.88rem;">Fetching local weather and UV readings...</p>
         </div>
 
-        <button onclick="fetchEnvironmentContext()" class="btn btn-secondary btn-sm" id="btn-env-refresh">
-          Refresh Context
-        </button>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button onclick="requestBrowserLocationEnvironment()" class="btn btn-secondary btn-sm" id="btn-env-use-location" type="button">
+            Use My Location
+          </button>
+          <button onclick="fetchEnvironmentContext()" class="btn btn-secondary btn-sm" id="btn-env-refresh" type="button">
+            Refresh Context
+          </button>
+        </div>
       </div>
+      <p id="env-privacy-note" style="color: var(--text-dim); font-size: 0.78rem; margin-top: 0.55rem; line-height: 1.4;">
+        Optional: choosing <strong>Use My Location</strong> asks browser permission and sends approximate location data (rounded to ~1 km) to Open-Meteo for weather, UV, and AQI. Precise GPS coordinates are not stored or logged.
+      </p>
+      <div id="env-location-alert" style="margin-top: 0.5rem;"></div>
 
       <div class="grid-4" style="margin-top: 1.25rem;">
         <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; text-align: center;">
@@ -114,7 +346,7 @@
     </div>
 
     <!-- AI Facial Analysis Studio Section -->
-    <div class="glass-card" style="margin-bottom: 2.5rem;">
+    <div id="facial-skin-analysis" class="glass-card" style="margin-bottom: 2.5rem; scroll-margin-top: 90px;">
       <div style="margin-bottom: 1.5rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
           <span class="badge badge-blue">Computer Vision Studio</span>
@@ -137,7 +369,7 @@
             <p style="font-weight: 600; margin-bottom: 0.25rem;">Select Facial Image</p>
             <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;">JPG or PNG, well-lit, direct gaze</p>
           </div>
-          <button type="button" onclick="document.getElementById('image-input').click()" class="btn btn-secondary btn-sm">
+          <button type="button" id="btn-choose-photo" onclick="document.getElementById('image-input').click()" class="btn btn-secondary btn-sm">
             Choose Photo
           </button>
           <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
@@ -161,7 +393,10 @@
               </div>
               <div style="text-align: right;">
                 <span style="color: var(--text-muted); font-size: 0.8rem;">IMAGE QUALITY</span>
-                <div id="res-quality-score" style="font-size: 1.3rem; font-weight: 800; color: #38BDF8;">-</div>
+                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem;">
+                  <div id="res-quality-score" style="font-size: 1.3rem; font-weight: 800; color: #38BDF8;">-</div>
+                  <span id="res-quality-label" class="badge badge-blue" style="font-size: 0.68rem;">-</span>
+                </div>
               </div>
             </div>
 
@@ -173,6 +408,15 @@
             <div>
               <span style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.4rem;">DETECTED CONCERNS</span>
               <div id="concerns-tags" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+            </div>
+
+            <div id="view-recommendations-cta" aria-hidden="true" style="display: none; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); flex-direction: column; gap: 0.45rem;">
+              <a id="btn-view-recommendations" href="/recommendations.html" class="btn btn-primary" aria-label="View recommended skincare products based on your skin analysis" style="width: 100%; min-height: 44px; text-align: center;">
+                <span>View Recommended Products &rarr;</span>
+              </a>
+              <small style="color: var(--text-muted); font-size: 0.78rem; text-align: center;">
+                Opens your Personalized &amp; Adaptive Routines page.
+              </small>
             </div>
           </div>
 
@@ -193,7 +437,7 @@
         <div>
           <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
             <span class="badge badge-green">Longitudinal Tracking</span>
-            <span id="progress-status-badge" class="badge badge-blue">Baseline Active</span>
+            <span id="progress-status-badge" class="badge badge-blue">Checking...</span>
           </div>
           <h2 style="font-size: 1.5rem; font-weight: 800;">Baseline vs. Current Progress</h2>
           <p id="progress-message" style="color: var(--text-secondary); font-size: 0.92rem;">
@@ -213,10 +457,48 @@
       </div>
     </div>
 
+    <!-- Routine Adherence Calendar & Weekly Summary -->
+    <section id="adherence-calendar-section" class="glass-card" aria-labelledby="adherence-heading" style="margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <span class="badge badge-green">7-Day Usage Summary</span>
+          </div>
+          <h2 id="adherence-heading" style="font-size: 1.5rem; font-weight: 800;">Routine Adherence Calendar</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.15rem;">
+            Local 7-day calendar summarizing your recorded AM and PM usage logs.
+          </p>
+        </div>
+        <span id="adherence-range-label" class="badge badge-blue" style="font-size: 0.76rem;">Last 7 local days</span>
+      </div>
+
+      <div class="adherence-summary-grid" aria-label="Weekly usage log summary">
+        <div class="adherence-stat-card">
+          <span class="adherence-stat-label">Days with AM Logged</span>
+          <div id="adherence-am-days" class="adherence-stat-value" style="color: #FCD34D;">0 / 7</div>
+        </div>
+        <div class="adherence-stat-card">
+          <span class="adherence-stat-label">Days with PM Logged</span>
+          <div id="adherence-pm-days" class="adherence-stat-value" style="color: #C4B5FD;">0 / 7</div>
+        </div>
+        <div class="adherence-stat-card">
+          <span class="adherence-stat-label">Total Routine-Use Days</span>
+          <div id="adherence-total-days" class="adherence-stat-value" style="color: var(--primary, #10B981);">0 / 7</div>
+        </div>
+      </div>
+
+      <div id="adherence-calendar-grid" class="adherence-calendar-grid" role="list" aria-label="Last 7 days AM and PM usage logs"></div>
+      <div id="adherence-empty-state" class="adherence-notice" style="display: none;"></div>
+
+      <p class="adherence-disclaimer">
+        Note: This calendar reflects recorded usage logs from your account only (grouped by local calendar date). It does not verify or prove actual product application.
+      </p>
+    </section>
+
     <!-- Product Usage Logging & Feedback Section (Phase 4) -->
     <div class="grid-2">
       <!-- Quick Usage Log Card -->
-      <div class="glass-card">
+      <div class="glass-card usage-log-card">
         <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Log Product Usage</h3>
         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
           Track daily adherence for morning and evening routine application.
@@ -230,7 +512,7 @@
             </select>
             <div id="usage-ingredient-card" style="display: none; margin-top: 0.75rem; padding: 0.85rem 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);"></div>
           </div>
-          <div class="grid-2" style="gap: 1rem;">
+          <div class="grid-2 usage-meta-grid">
             <div class="form-group">
               <label class="form-label">Routine Slot</label>
               <select id="usage-time-of-day" class="form-select">
@@ -295,7 +577,7 @@
             </div>
           </div>
           <div class="form-group">
-            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-secondary);">
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer;">
               <input type="checkbox" id="feedback-breakout"> Triggered adverse pore congestion / breakout
             </label>
           </div>
@@ -327,8 +609,35 @@
       document.getElementById('user-display-name').innerText = user.full_name || user.fullName || user.email;
     }
 
-    // Default usage date to today
-    document.getElementById('usage-date').value = new Date().toISOString().split('T')[0];
+    function getImageQualityMeta(score, explicitLabel) {
+      const normalizedExplicit = typeof explicitLabel === 'string' ? explicitLabel.trim().toUpperCase() : '';
+      const numeric = Number(score);
+      let label = normalizedExplicit;
+      if (label !== 'HIGH' && label !== 'MEDIUM' && label !== 'LOW') {
+        if (!Number.isFinite(numeric)) {
+          label = 'LOW';
+        } else if (numeric >= 75) {
+          label = 'HIGH';
+        } else if (numeric >= 50) {
+          label = 'MEDIUM';
+        } else {
+          label = 'LOW';
+        }
+      }
+      if (label === 'HIGH') return { label: 'HIGH', cls: 'badge-green' };
+      if (label === 'MEDIUM') return { label: 'MEDIUM', cls: 'badge-orange' };
+      return { label: 'LOW', cls: 'badge-red' };
+    }
+
+    function formatLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Default usage date to today in local timezone (avoid UTC date shift)
+    document.getElementById('usage-date').value = formatLocalDateKey(new Date());
 
     // Health check
     api.get('/health').then(res => {
@@ -346,7 +655,16 @@
       document.getElementById('health-text').innerText = 'Offline';
     });
 
-    // Environment Context
+    function renderEnvironmentData(env) {
+      document.getElementById('env-location-text').innerText = `Location: ${env.location || 'Unavailable'} • Recorded: ${parseApiDate(env.recordedAt).toLocaleTimeString()}`;
+      document.getElementById('env-temp').innerText = (env.temperature !== null && env.temperature !== undefined) ? `${env.temperature}°C` : 'Unavailable';
+      document.getElementById('env-hum').innerText = (env.humidity !== null && env.humidity !== undefined) ? `${env.humidity}%` : 'Unavailable';
+      document.getElementById('env-uv').innerText = (env.uvIndex !== null && env.uvIndex !== undefined) ? env.uvIndex : 'Unavailable';
+      document.getElementById('env-aqi').innerText = (env.airQualityIndex !== null && env.airQualityIndex !== undefined) ? env.airQualityIndex : 'Unavailable';
+      document.getElementById('env-source-pill').innerText = env.source || 'Open-Meteo';
+    }
+
+    // Environment Context (existing city/default flow)
     async function fetchEnvironmentContext() {
       const btn = document.getElementById('btn-env-refresh');
       btn.disabled = true;
@@ -354,19 +672,60 @@
 
       try {
         const res = await api.get('/api/environment/current');
-        const env = res.data;
-        document.getElementById('env-location-text').innerText = `Location: ${env.location} • Recorded: ${new Date(env.recordedAt).toLocaleTimeString()}`;
-        document.getElementById('env-temp').innerText = env.temperature !== null ? `${env.temperature}°C` : 'N/A';
-        document.getElementById('env-hum').innerText = env.humidity !== null ? `${env.humidity}%` : 'N/A';
-        document.getElementById('env-uv').innerText = env.uvIndex !== null ? env.uvIndex : 'N/A';
-        document.getElementById('env-aqi').innerText = env.airQualityIndex !== null ? env.airQualityIndex : 'N/A';
-        document.getElementById('env-source-pill').innerText = env.source || 'Open-Meteo';
+        renderEnvironmentData(res.data);
       } catch (err) {
         console.error('Failed to load environment context:', err);
       } finally {
         btn.disabled = false;
         btn.innerText = 'Refresh Context';
       }
+    }
+
+    function requestBrowserLocationEnvironment() {
+      const btn = document.getElementById('btn-env-use-location');
+      showAlert('env-location-alert', '');
+
+      if (!navigator.geolocation) {
+        showAlert('env-location-alert', 'Browser geolocation is unavailable. Showing your configured location instead.', 'error');
+        fetchEnvironmentContext();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Locating...';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            // Round to 2 decimals (~1 km) before sending so precise GPS coordinates are never transmitted
+            const approxLat = Math.round(pos.coords.latitude * 100) / 100;
+            const approxLng = Math.round(pos.coords.longitude * 100) / 100;
+            const res = await api.post('/api/environment/by-location', {
+              latitude: approxLat,
+              longitude: approxLng,
+            });
+            renderEnvironmentData(res.data);
+            showAlert('env-location-alert', 'Loaded readings using your approximate browser location (coordinates were not stored).', 'success');
+          } catch (err) {
+            showAlert('env-location-alert', 'Could not load weather for your approximate location. Keeping existing location flow.', 'error');
+            fetchEnvironmentContext();
+          } finally {
+            btn.disabled = false;
+            btn.innerText = 'Use My Location';
+          }
+        },
+        (err) => {
+          const denied = err && err.code === 1;
+          const msg = denied
+            ? 'Location permission denied. Continuing with your configured city/default weather readings.'
+            : 'Location unavailable. Continuing with your configured city/default weather readings.';
+          showAlert('env-location-alert', msg, 'error');
+          btn.disabled = false;
+          btn.innerText = 'Use My Location';
+          fetchEnvironmentContext();
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+      );
     }
 
     // Longitudinal Progress
@@ -376,52 +735,104 @@
         const p = res.data;
         document.getElementById('progress-message').innerText = p.message;
         
-        const badge = document.getElementById('progress-status-badge');
-        badge.innerText = p.overallStatus.replace('_', ' ').toUpperCase();
-        badge.className = `badge ${p.overallStatus === 'improved' ? 'badge-green' : (p.overallStatus === 'needs_adjustment' ? 'badge-orange' : 'badge-blue')}`;
+        const analysisCount = Number(
+          p.analysisCount !== undefined
+            ? p.analysisCount
+            : (Array.isArray(p.historyPoints) ? p.historyPoints.length : 0)
+        );
+        const hasAnalysisData = Boolean(p.hasData) && analysisCount > 0;
 
+        const badge = document.getElementById('progress-status-badge');
         const deltasGrid = document.getElementById('deltas-grid');
-        if (p.deltas && p.deltas.length > 0) {
-          deltasGrid.innerHTML = p.deltas.map(d => `
-            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem;">
-              <span style="text-transform: capitalize; font-weight: 700; font-size: 0.95rem;">${d.featureName}</span>
-              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-top: 0.4rem;">
-                <span>Base: ${(d.baselineValue * 100).toFixed(0)}%</span>
-                <span>Curr: ${(d.currentValue * 100).toFixed(0)}%</span>
-              </div>
-              <div style="margin-top: 0.4rem; display: flex; align-items: center; justify-content: space-between;">
-                <span class="badge ${d.delta < 0 ? 'badge-green' : (d.delta > 0 ? 'badge-orange' : 'badge-blue')}" style="font-size: 0.72rem;">
-                  ${d.delta > 0 ? '+' : ''}${(d.delta * 100).toFixed(1)}%
-                </span>
-                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: capitalize;">${d.direction}</span>
-              </div>
-            </div>
-          `).join('');
+
+        if (!hasAnalysisData) {
+          badge.innerText = 'NO BASELINE YET';
+          badge.className = 'badge badge-blue';
+          deltasGrid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.9rem;">No baseline yet — upload and analyze a photo to establish one.</p>';
         } else {
-          deltasGrid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.9rem;">Baseline record active. Complete a second analysis to view delta percentages.</p>';
+          badge.innerText = p.overallStatus.replace('_', ' ').toUpperCase();
+          badge.className = `badge ${p.overallStatus === 'improved' ? 'badge-green' : (p.overallStatus === 'needs_adjustment' ? 'badge-orange' : 'badge-blue')}`;
+
+          if (p.deltas && p.deltas.length > 0) {
+            deltasGrid.innerHTML = p.deltas.map(d => `
+              <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem;">
+                <span style="text-transform: capitalize; font-weight: 700; font-size: 0.95rem;">${d.featureName}</span>
+                <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-top: 0.4rem;">
+                  <span>Base: ${(d.baselineValue * 100).toFixed(0)}%</span>
+                  <span>Curr: ${(d.currentValue * 100).toFixed(0)}%</span>
+                </div>
+                <div style="margin-top: 0.4rem; display: flex; align-items: center; justify-content: space-between;">
+                  <span class="badge ${d.delta < 0 ? 'badge-green' : (d.delta > 0 ? 'badge-orange' : 'badge-blue')}" style="font-size: 0.72rem;">
+                    ${d.delta > 0 ? '+' : ''}${(d.delta * 100).toFixed(1)}%
+                  </span>
+                  <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: capitalize;">${d.direction}</span>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            deltasGrid.innerHTML = '<p style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.9rem;">Baseline record active. Complete a second analysis to view delta percentages.</p>';
+          }
         }
 
         // Timeline
         const timeline = document.getElementById('history-timeline');
         const points = p.historyPoints || [];
         if (points.length > 0) {
-          timeline.innerHTML = points.slice().reverse().map((pt, i) => `
-            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <strong style="color: var(--color-primary); font-size: 0.9rem;">Analysis #${pt.analysis_id}</strong>
-                <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 0.5rem;">${new Date(pt.date).toLocaleDateString()}</span>
-                <span class="badge badge-blue" style="font-size: 0.7rem; margin-left: 0.5rem;">${pt.skin_type.toUpperCase()}</span>
+          timeline.innerHTML = points.slice().reverse().map((pt) => {
+            const photoStatus = pt.photo_status || (pt.has_photo ? 'stored' : 'in_memory');
+            const badgeMap = {
+              stored: { label: 'Photo Stored', cls: 'badge-green' },
+              missing: { label: 'File Missing', cls: 'badge-orange' },
+              in_memory: { label: 'In-Memory Only', cls: 'badge-blue' },
+              deleted: { label: 'Photo Cleared', cls: 'badge-blue' },
+              unsafe: { label: 'Invalid Path', cls: 'badge-red' },
+            };
+            const pBadge = badgeMap[photoStatus] || { label: 'No Photo', cls: 'badge-blue' };
+            const canDelete = photoStatus !== 'deleted';
+            const btnLabel = photoStatus === 'stored' ? 'Delete Photo' : (photoStatus === 'missing' ? 'Clear Missing Ref' : 'Clear Photo Ref');
+            const hydrationPct = pt.features && pt.features.hydration !== undefined ? (pt.features.hydration * 100).toFixed(0) : '0';
+            const rednessPct = pt.features && pt.features.redness !== undefined ? (pt.features.redness * 100).toFixed(0) : '0';
+            const qMeta = getImageQualityMeta(pt.quality_score, pt.quality_label);
+            return `
+            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <strong style="color: var(--primary, #10B981); font-size: 0.9rem;">Analysis #${escapeHtml(pt.analysis_id)}</strong>
+                <span style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(parseApiDate(pt.date).toLocaleDateString())}</span>
+                <span class="badge badge-blue" style="font-size: 0.7rem;">${escapeHtml(String(pt.skin_type || 'unknown').toUpperCase())}</span>
+                <span class="badge ${pBadge.cls}" style="font-size: 0.68rem;">${escapeHtml(pBadge.label)}</span>
               </div>
-              <div style="font-size: 0.85rem; color: var(--text-secondary);">
-                Hydration: ${(pt.features.hydration * 100).toFixed(0)}% • Redness: ${(pt.features.redness * 100).toFixed(0)}% • Quality: ${pt.quality_score}%
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <span style="font-size: 0.85rem; color: var(--text-secondary);">
+                  Hydration: ${hydrationPct}% • Redness: ${rednessPct}% • Quality: ${escapeHtml(pt.quality_score)}% <span class="badge ${qMeta.cls}" style="font-size: 0.64rem; margin-left: 0.2rem;">${escapeHtml(qMeta.label)}</span>
+                </span>
+                ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" style="padding: 0.28rem 0.65rem; font-size: 0.74rem;" onclick="deleteAnalysisPhoto(${Number(pt.analysis_id)}, '${escapeHtml(photoStatus)}')">${escapeHtml(btnLabel)}</button>` : ''}
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
         } else {
           timeline.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">No historical analyses recorded.</p>';
         }
       } catch (err) {
         console.error('Failed to load progress:', err);
+      }
+    }
+
+    async function deleteAnalysisPhoto(analysisId, photoStatus) {
+      const actionDesc = photoStatus === 'stored'
+        ? `Delete the uploaded facial photo file for Analysis #${analysisId}?`
+        : `Clear the stored photo reference for Analysis #${analysisId}?`;
+      const confirmed = window.confirm(
+        `${actionDesc}\n\nYour extracted skin metrics, progress records, and recommendation history will be preserved.`
+      );
+      if (!confirmed) return;
+
+      try {
+        const res = await api.delete(`/api/analyses/${analysisId}/photo`);
+        showToast((res && res.message) || 'Photo removed. Analysis metrics preserved.', 'success');
+        await loadProgress();
+      } catch (err) {
+        showToast('Could not delete photo: ' + (err.message || 'Unknown error'), 'error');
       }
     }
 
@@ -622,10 +1033,174 @@
       }
     });
 
+    function normalizeLogDateKey(rawValue) {
+      if (!rawValue) return null;
+      if (rawValue instanceof Date) {
+        return Number.isNaN(rawValue.getTime()) ? null : formatLocalDateKey(rawValue);
+      }
+      const raw = String(rawValue).trim();
+      if (!raw) return null;
+      // Preserve pure YYYY-MM-DD calendar dates without UTC conversion
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        return raw;
+      }
+      const parsed = typeof parseApiDate === 'function' ? parseApiDate(raw) : new Date(raw);
+      return Number.isNaN(parsed.getTime()) ? null : formatLocalDateKey(parsed);
+    }
+
+    function buildWeeklyAdherenceSummary(logs, referenceDate = new Date()) {
+      const safeLogs = Array.isArray(logs) ? logs : [];
+      const todayLocal = new Date(
+        referenceDate.getFullYear(),
+        referenceDate.getMonth(),
+        referenceDate.getDate()
+      );
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const days = [];
+      const dayMap = new Map();
+      for (let offset = 6; offset >= 0; offset -= 1) {
+        const d = new Date(todayLocal.getFullYear(), todayLocal.getMonth(), todayLocal.getDate() - offset);
+        const dateKey = formatLocalDateKey(d);
+        const bucket = {
+          dateKey,
+          dayLabel: dayNames[d.getDay()],
+          shortDate: `${d.getDate()} ${monthNames[d.getMonth()]}`,
+          isToday: offset === 0,
+          amLogged: false,
+          pmLogged: false,
+          amCount: 0,
+          pmCount: 0,
+          otherCount: 0,
+          totalLogs: 0,
+          hasMissingSlotData: false,
+        };
+        days.push(bucket);
+        dayMap.set(dateKey, bucket);
+      }
+
+      let missingSlotLogs = 0;
+      let totalLogsInWindow = 0;
+
+      safeLogs.forEach((entry) => {
+        if (!entry) return;
+        const dateKey = normalizeLogDateKey(entry.logDate || entry.log_date);
+        if (!dateKey || !dayMap.has(dateKey)) return;
+
+        const bucket = dayMap.get(dateKey);
+        const slot = String(entry.timeOfDay || entry.time_of_day || '').trim().toUpperCase();
+        bucket.totalLogs += 1;
+        totalLogsInWindow += 1;
+
+        if (slot === 'AM') {
+          bucket.amLogged = true;
+          bucket.amCount += 1;
+        } else if (slot === 'PM') {
+          bucket.pmLogged = true;
+          bucket.pmCount += 1;
+        } else {
+          bucket.otherCount += 1;
+          bucket.hasMissingSlotData = true;
+          missingSlotLogs += 1;
+        }
+      });
+
+      const amDays = days.filter((d) => d.amLogged).length;
+      const pmDays = days.filter((d) => d.pmLogged).length;
+      const bothDays = days.filter((d) => d.amLogged && d.pmLogged).length;
+      const routineUseDays = days.filter((d) => d.totalLogs > 0).length;
+
+      return {
+        days,
+        rangeStart: days[0].shortDate,
+        rangeEnd: days[days.length - 1].shortDate,
+        amDays,
+        pmDays,
+        bothDays,
+        routineUseDays,
+        missingSlotLogs,
+        totalLogsInWindow,
+        totalInputLogs: safeLogs.length,
+        isEmpty: totalLogsInWindow === 0,
+        hasOlderLogsOnly: safeLogs.length > 0 && totalLogsInWindow === 0,
+        mayBeTruncated: safeLogs.length >= 50,
+      };
+    }
+
+    function renderAdherenceCalendar(logs, referenceDate = new Date()) {
+      const grid = document.getElementById('adherence-calendar-grid');
+      const amEl = document.getElementById('adherence-am-days');
+      const pmEl = document.getElementById('adherence-pm-days');
+      const totalEl = document.getElementById('adherence-total-days');
+      const rangeEl = document.getElementById('adherence-range-label');
+      const noticeEl = document.getElementById('adherence-empty-state');
+      if (!grid || !amEl || !pmEl || !totalEl) return null;
+
+      const summary = buildWeeklyAdherenceSummary(logs, referenceDate);
+
+      amEl.textContent = `${summary.amDays} / 7`;
+      pmEl.textContent = `${summary.pmDays} / 7`;
+      totalEl.textContent = `${summary.routineUseDays} / 7`;
+      if (rangeEl) {
+        rangeEl.textContent = `${summary.rangeStart} – ${summary.rangeEnd}`;
+      }
+
+      grid.innerHTML = summary.days.map((day) => {
+        const amLabel = day.amLogged ? `Logged (${day.amCount})` : '—';
+        const pmLabel = day.pmLogged ? `Logged (${day.pmCount})` : '—';
+        const ariaText = `${day.dayLabel} ${day.shortDate}: AM ${day.amLogged ? 'logged' : 'not logged'}, PM ${day.pmLogged ? 'logged' : 'not logged'}${day.hasMissingSlotData ? `, ${day.otherCount} log missing AM/PM slot` : ''}`;
+        return `
+          <div class="adherence-day-card ${day.isToday ? 'is-today' : ''}" role="listitem" data-date="${day.dateKey}" aria-label="${escapeHtml(ariaText)}">
+            <div class="adherence-day-head">
+              <span class="adherence-day-name">${escapeHtml(day.dayLabel)}</span>
+              ${day.isToday ? '<span class="adherence-today-tag">Today</span>' : ''}
+            </div>
+            <div class="adherence-day-date">${escapeHtml(day.shortDate)}</div>
+            <div class="adherence-slot-row ${day.amLogged ? 'logged-am' : ''}">
+              <span>AM</span>
+              <span>${escapeHtml(amLabel)}</span>
+            </div>
+            <div class="adherence-slot-row ${day.pmLogged ? 'logged-pm' : ''}">
+              <span>PM</span>
+              <span>${escapeHtml(pmLabel)}</span>
+            </div>
+            ${day.hasMissingSlotData ? `<div class="adherence-missing-slot">Slot missing (${day.otherCount})</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (noticeEl) {
+        const notes = [];
+        if (summary.hasOlderLogsOnly) {
+          notes.push('No usage logs recorded in the last 7 local days. Older entries appear in Recent Adherence Logs below.');
+        } else if (summary.isEmpty) {
+          notes.push('No usage logs recorded yet. Log a product below or use a saved routine on Adaptive Routines to populate your 7-day calendar.');
+        }
+        if (summary.missingSlotLogs > 0) {
+          notes.push(`${summary.missingSlotLogs} log(s) in the last 7 days are missing a valid AM/PM slot and are counted under total routine-use days only.`);
+        }
+        if (summary.mayBeTruncated) {
+          notes.push('Showing summary from the 50 most recent recorded logs returned by the server.');
+        }
+
+        if (notes.length > 0) {
+          noticeEl.textContent = notes.join(' ');
+          noticeEl.style.display = 'block';
+        } else {
+          noticeEl.textContent = '';
+          noticeEl.style.display = 'none';
+        }
+      }
+
+      return summary;
+    }
+
     async function loadUsageHistory() {
       try {
         const res = await api.get('/api/usage/history');
         const list = res.data || [];
+        renderAdherenceCalendar(list);
         const container = document.getElementById('recent-usage-list');
         if (list.length === 0) {
           container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">No usage records yet.</p>';
@@ -633,12 +1208,17 @@
         }
         container.innerHTML = list.map(u => `
           <div style="font-size: 0.82rem; background: rgba(255,255,255,0.02); padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
-            <span><strong>${u.productName}</strong> (${u.timeOfDay})</span>
-            <span style="color: var(--text-muted);">${u.logDate}</span>
+            <span><strong>${escapeHtml(u.productName)}</strong> (${escapeHtml(u.timeOfDay || 'Unspecified')})</span>
+            <span style="color: var(--text-muted);">${escapeHtml(u.logDate)}</span>
           </div>
         `).join('');
       } catch (e) {
         console.error(e);
+        const noticeEl = document.getElementById('adherence-empty-state');
+        if (noticeEl) {
+          noticeEl.textContent = 'Unable to load usage history right now. Please refresh to try again.';
+          noticeEl.style.display = 'block';
+        }
       }
     }
 
@@ -692,6 +1272,14 @@
     const btnQuality = document.getElementById('btn-quality');
     const btnAnalyze = document.getElementById('btn-analyze');
 
+    function setRecommendedProductsVisible(visible) {
+      const cta = document.getElementById('view-recommendations-cta');
+      if (!cta) return;
+      const isVisible = Boolean(visible);
+      cta.style.display = isVisible ? 'flex' : 'none';
+      cta.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
+    }
+
     imageInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
@@ -704,6 +1292,9 @@
           btnQuality.disabled = false;
           btnAnalyze.disabled = false;
           showAlert('ai-status-alert', '');
+          setRecommendedProductsVisible(false);
+          document.getElementById('ai-results').style.display = 'none';
+          document.getElementById('ai-empty-prompt').style.display = 'flex';
         };
         reader.readAsDataURL(file);
       }
@@ -723,9 +1314,11 @@
         if (res.is_valid) {
           showAlert('ai-status-alert', `Quality Check Passed: Blur=${res.blur_score}, Brightness=${res.brightness_score}, Face Detected: ${res.face_detected}`, 'success');
         } else {
+          setRecommendedProductsVisible(false);
           showAlert('ai-status-alert', `Quality Issue: ${res.message}`, 'error');
         }
       } catch (err) {
+        setRecommendedProductsVisible(false);
         showAlert('ai-status-alert', err.message || 'Quality check failed.', 'error');
       } finally {
         btnQuality.disabled = false;
@@ -738,6 +1331,7 @@
       btnAnalyze.disabled = true;
       btnAnalyze.innerText = 'Analyzing...';
       showAlert('ai-status-alert', '');
+      setRecommendedProductsVisible(false);
 
       try {
         const formData = new FormData();
@@ -749,6 +1343,12 @@
 
         document.getElementById('res-skin-type').innerText = res.skin_type;
         document.getElementById('res-quality-score').innerText = `${res.image_quality_score}%`;
+        const qualityMeta = getImageQualityMeta(res.image_quality_score, res.image_quality_label);
+        const qualityLabelEl = document.getElementById('res-quality-label');
+        if (qualityLabelEl) {
+          qualityLabelEl.innerText = qualityMeta.label;
+          qualityLabelEl.className = `badge ${qualityMeta.cls}`;
+        }
 
         const featuresList = document.getElementById('features-list');
         featuresList.innerHTML = (res.features || []).map(f => `
@@ -772,10 +1372,15 @@
           concernsTags.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">No acute concerns detected</span>';
         }
 
-        showAlert('ai-status-alert', res.message, res.success ? 'success' : 'error');
+        const isSuccess = Boolean(res && res.success);
+        setRecommendedProductsVisible(isSuccess);
+        showAlert('ai-status-alert', res.message, isSuccess ? 'success' : 'error');
         // Refresh longitudinal progress immediately
-        loadProgress();
+        if (isSuccess) {
+          loadProgress();
+        }
       } catch (err) {
+        setRecommendedProductsVisible(false);
         showAlert('ai-status-alert', err.message || 'Analysis failed.', 'error');
       } finally {
         btnAnalyze.disabled = false;
@@ -788,6 +1393,45 @@
     loadCatalogDropdowns();
     loadUsageHistory();
     loadFeedbackHistory();
+
+    // Jump straight to the Facial Skin Analysis section when linked from Adaptive Routines
+    let facialAnalysisHighlightTimer = null;
+
+    function focusFacialAnalysisSection() {
+      if (window.location.hash !== '#facial-skin-analysis') return false;
+      const analysisSection = document.getElementById('facial-skin-analysis');
+      const chooseBtn = document.getElementById('btn-choose-photo');
+      if (!analysisSection) return false;
+
+      analysisSection.style.borderColor = '#10B981';
+      if (facialAnalysisHighlightTimer) {
+        clearTimeout(facialAnalysisHighlightTimer);
+      }
+      facialAnalysisHighlightTimer = setTimeout(() => {
+        analysisSection.style.borderColor = '';
+        facialAnalysisHighlightTimer = null;
+      }, 2500);
+
+      const applyScrollAndFocus = () => {
+        if (window.location.hash !== '#facial-skin-analysis') return;
+        analysisSection.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (chooseBtn && !chooseBtn.disabled && typeof chooseBtn.focus === 'function') {
+          chooseBtn.focus({ preventScroll: true });
+        }
+      };
+
+      applyScrollAndFocus();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(applyScrollAndFocus);
+      }
+      setTimeout(applyScrollAndFocus, 0);
+      return true;
+    }
+
+    focusFacialAnalysisSection();
+    window.addEventListener('DOMContentLoaded', focusFacialAnalysisSection);
+    window.addEventListener('load', focusFacialAnalysisSection);
+    window.addEventListener('hashchange', focusFacialAnalysisSection);
   </script>
 </body>
 </html>

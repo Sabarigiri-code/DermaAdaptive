@@ -23,7 +23,12 @@ const api = {
     localStorage.setItem('user', JSON.stringify(user));
   },
 
-  logout() {
+  async logout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (e) {
+      // Ignore network error during logout cleanup
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     window.location.href = '/login.html';
@@ -43,11 +48,12 @@ const api = {
     }
 
     const response = await fetch(url, {
+      credentials: 'same-origin',
       ...options,
       headers
     });
 
-    if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/register')) {
+    if (response.status === 401 && !endpoint.includes('/auth/')) {
       this.logout();
       throw new Error('Session expired. Please log in again.');
     }
@@ -56,7 +62,11 @@ const api = {
 
     if (!response.ok) {
       const errorMsg = data && (data.detail || data.message) ? (data.detail || data.message) : `HTTP ${response.status} Error`;
-      throw new Error(errorMsg);
+      const err = new Error(errorMsg);
+      err.status = response.status;
+      err.errorCode = data && data.error_code ? data.error_code : null;
+      err.data = data;
+      throw err;
     }
 
     return data;
@@ -80,8 +90,12 @@ const api = {
     });
   },
 
-  delete(endpoint) {
-    return this.request(endpoint, { method: 'DELETE' });
+  delete(endpoint, data) {
+    const options = { method: 'DELETE' };
+    if (data !== undefined) {
+      options.body = JSON.stringify(data);
+    }
+    return this.request(endpoint, options);
   },
 
   upload(endpoint, formData) {
@@ -107,6 +121,40 @@ const api = {
       return res;
     }
     throw new Error(res.message || 'Registration failed');
+  },
+
+  getAuthConfig() {
+    return this.get('/api/auth/config');
+  },
+
+  sendOtp(email, purpose = 'register', firstName = null) {
+    return this.post('/api/auth/otp/send', { email, purpose, first_name: firstName });
+  },
+
+  async verifyOtp(email, otp, purpose = 'email_auth') {
+    const res = await this.post('/api/auth/otp/verify', { email, otp, purpose });
+    if (res && res.auth && res.auth.token) {
+      this.setAuth(res.auth.token, res.auth.user);
+    }
+    return res;
+  },
+
+  async registerWithOtp(payload) {
+    const res = await this.post('/api/auth/register/otp', payload);
+    if (res && res.token) {
+      this.setAuth(res.token, res.user);
+      return res;
+    }
+    throw new Error((res && res.message) || 'Account creation failed');
+  },
+
+  async fetchSession() {
+    const res = await this.get('/api/auth/session');
+    if (res && res.token) {
+      this.setAuth(res.token, res.user);
+      return res;
+    }
+    throw new Error('No active session');
   }
 };
 

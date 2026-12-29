@@ -1,0 +1,8 @@
+scenario,condition,R,state,A_R,proposed_Delta,Static_0pct,Ungated_100pct,Fixed_60pct,Continuous_R,RELCAS_Gated
+S1,"Strong, consistent",0.985,STRONG_ADAPTATION,1.0,40.0,0.0,40.0,24.0,39.4,40.0
+S2,Incomplete history,0.57,MODERATE_ADAPTATION,0.5,15.0,0.0,15.0,9.0,8.55,7.5
+S3,Missing environment,0.6265,MODERATE_ADAPTATION,0.5,25.0,0.0,25.0,15.0,15.66,12.5
+S4,Sparse usage/feedback,0.3725,CONSERVATIVE_ADAPTATION,0.2,15.0,0.0,15.0,9.0,5.59,3.0
+S5,Contradictory evidence,0.6149,MODERATE_ADAPTATION,0.5,40.0,0.0,40.0,24.0,24.6,20.0
+S6,Very low evidence,0.105,RETAIN_PREVIOUS,0.0,20.0,0.0,20.0,12.0,2.1,0.0
+S7,Strong (lower uniform),0.9,STRONG_ADAPTATION,1.0,30.0,0.0,30.0,18.0,27.0,30.0

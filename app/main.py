@@ -1,10 +1,10 @@
 import os
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
-from app.db import get_db
+from app.db import get_db, ensure_auth_schema, engine
 from app.models import User
 from app.schemas import (
     RegisterRequest,
@@ -17,9 +17,11 @@ from app.auth import (
     hash_password,
     verify_password,
     create_access_token,
-    get_current_user
+    get_current_user,
+    set_session_cookie
 )
 from app.api import router as api_router
+from app.auth_routes import router as auth_router
 
 app = FastAPI(
     title="Context-Aware Skincare Recommendation API",
@@ -36,7 +38,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include business, recommendation, AI, and longitudinal tracking endpoints
+
+@app.middleware("http")
+async def disable_static_cache(request: Request, call_next):
+    """Ensure updated HTML/CSS/JS files are revalidated immediately by browsers."""
+    response = await call_next(request)
+    path = request.url.path.lower()
+    if path == "/" or path.endswith((".html", ".js", ".css")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+# Include authentication, business, recommendation, AI, and longitudinal tracking endpoints
+app.include_router(auth_router)
 app.include_router(api_router)
 
 
@@ -44,6 +57,7 @@ app.include_router(api_router)
 def startup_event():
     """Ensure database schema and essential seeds are initialized on launch."""
     try:
+        ensure_auth_schema(engine)
         from app.seed import seed_database
         seed_database()
     except Exception as e:
@@ -61,7 +75,7 @@ def health_check():
 
 
 @app.post("/api/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED, tags=["Auth"])
-def register(request: RegisterRequest, db: Session = Depends(get_db)):
+def register(request: RegisterRequest, response: Response, db: Session = Depends(get_db)):
     """Register a new user account."""
     clean_email = request.email.lower().strip()
 
@@ -88,6 +102,7 @@ def register(request: RegisterRequest, db: Session = Depends(get_db)):
 
     # 3. Generate JWT token
     token = create_access_token(new_user.email)
+    set_session_cookie(response, token)
 
     return {
         "token": token,
@@ -98,7 +113,7 @@ def register(request: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/login", response_model=AuthResponse, tags=["Auth"])
-def login(request: LoginRequest, db: Session = Depends(get_db)):
+def login(request: LoginRequest, response: Response, db: Session = Depends(get_db)):
     """Authenticate user with email and password."""
     clean_email = request.email.lower().strip()
 
@@ -122,6 +137,7 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
         )
 
     token = create_access_token(user.email)
+    set_session_cookie(response, token)
 
     return {
         "token": token,

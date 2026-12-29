@@ -4,21 +4,132 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In — DermaAdaptive</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <div id="navbar-container"></div>
 
-  <main class="main-content" style="display: flex; align-items: center; justify-content: center; min-height: 75vh;">
-    <div class="glass-card" style="width: 100%; max-width: 440px;">
-      <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; text-align: center;">Welcome Back</h2>
-      <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem; font-size: 0.95rem;">
-        Sign in to access your personalized routine workspace
-      </p>
+  <main class="main-content" style="display: flex; align-items: center; justify-content: center; min-height: 78vh;">
+    <div class="glass-card auth-card">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2 class="serif-heading" style="font-size: 1.9rem; color: #FFFFFF; margin-bottom: 0.35rem;">Welcome Back</h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Sign in or continue to your personalized skincare workspace
+        </p>
+      </div>
 
       <div id="alert-box"></div>
 
-      <form id="login-form">
+      <!-- Google OAuth 2.0 -->
+      <button type="button" id="google-btn" class="btn-google">
+        <span id="google-icon"></span>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="auth-divider">or continue with</div>
+
+      <!-- Mode Switcher -->
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-email-otp" class="auth-tab active" role="tab">Continue with Email (OTP)</button>
+        <button type="button" id="tab-password" class="auth-tab" role="tab">Password Sign In</button>
+      </div>
+
+      <!-- Panel A: Continue with Email (OTP Flow) -->
+      <div id="panel-email-otp">
+        <!-- Step 1: Enter Email -->
+        <form id="email-send-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="otp-email">Email Address</label>
+            <input type="email" id="otp-email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+            <div id="otp-email-error" class="field-error"></div>
+          </div>
+
+          <button type="submit" id="continue-email-btn" class="btn btn-primary" style="width: 100%;">
+            Continue with Email
+          </button>
+        </form>
+
+        <!-- Step 2: Verify OTP Screen -->
+        <div id="otp-verify-screen" style="display: none;">
+          <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1rem; margin-bottom: 1.2rem; font-size: 0.88rem; color: #A7F3D0;">
+            We sent a 6-digit verification code to <strong id="verify-target-email"></strong>.
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="form-label" style="margin-bottom: 0.35rem;">Enter 6-Digit OTP</label>
+              <span id="login-otp-timer" style="font-size: 0.78rem; color: var(--text-dim);"></span>
+            </div>
+            <div id="login-otp-boxes" class="otp-boxes">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 1">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 2">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 3">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 4">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 5">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 6">
+            </div>
+            <div id="login-otp-error" class="field-error"></div>
+          </div>
+
+          <button type="button" id="verify-email-otp-btn" class="btn btn-primary" style="width: 100%; margin-bottom: 0.75rem;">
+            Verify &amp; Continue
+          </button>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+            <button type="button" id="change-email-btn" class="btn btn-secondary btn-sm">Change Email</button>
+            <button type="button" id="resend-email-otp-btn" class="btn btn-secondary btn-sm">Resend OTP</button>
+          </div>
+        </div>
+
+        <!-- Step 3: New User Completion Form (when verified email has no account yet) -->
+        <form id="complete-profile-form" style="display: none;" novalidate>
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 1.2rem; font-size: 0.88rem; color: #6EE7B7;">
+            ✓ Email verified (<strong id="verified-email-badge"></strong>). Complete your details to create your account.
+          </div>
+
+          <div class="auth-row-2">
+            <div class="form-group">
+              <label class="form-label" for="complete-first-name">First Name *</label>
+              <input type="text" id="complete-first-name" class="form-input" placeholder="Jane" required maxlength="60">
+              <div id="complete-fn-error" class="field-error"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="complete-last-name">Last Name *</label>
+              <input type="text" id="complete-last-name" class="form-input" placeholder="Doe" required maxlength="60">
+              <div id="complete-ln-error" class="field-error"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="complete-mobile">Mobile Number *</label>
+            <div class="phone-input-group">
+              <select id="complete-country-iso" class="form-select country-select"></select>
+              <input type="tel" id="complete-mobile" class="form-input" placeholder="9876543210" required>
+            </div>
+            <span id="complete-mobile-hint" class="field-hint"></span>
+            <div id="complete-mobile-error" class="field-error"></div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="complete-email-updates">
+            <span>Email Updates — Receive skincare tips &amp; routine updates (optional)</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="complete-terms" required>
+            <span>I agree to the <strong>Terms &amp; Conditions</strong> <span style="color: #F87171;">*</span></span>
+          </label>
+          <div id="complete-terms-error" class="field-error" style="margin-top: -0.5rem; margin-bottom: 0.9rem;"></div>
+
+          <button type="submit" id="complete-submit-btn" class="btn btn-primary" style="width: 100%;">
+            Create Account
+          </button>
+        </form>
+      </div>
+
+      <!-- Panel B: Password Sign In (Preserves Demo & Local Password Accounts) -->
+      <form id="login-form" style="display: none;">
         <div class="form-group">
           <label class="form-label" for="email">Email Address</label>
           <input type="email" id="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
@@ -29,13 +140,13 @@
           <input type="password" id="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
         </div>
 
-        <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+        <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
           Sign In
         </button>
       </form>
 
-      <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-top: 1.5rem;">
-        Don't have an account? <a href="/register.html" style="color: var(--color-primary); font-weight: 600;">Create Account</a>
+      <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 1.35rem;">
+        Don't have an account? <a href="/register.html" style="color: var(--primary); font-weight: 600;">Create Account</a>
       </p>
     </div>
   </main>
@@ -43,7 +154,250 @@
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
   <script>
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
+    let authConfig = null;
+    let activeEmail = '';
+    let verificationToken = null;
+    let resendTimer = null;
+    let expiryTimer = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('google-icon').innerHTML = AuthUI.GOOGLE_SVG;
+      AuthUI.setupOtpInputs(document.getElementById('login-otp-boxes'));
+      AuthUI.populateCountrySelect(
+        document.getElementById('complete-country-iso'),
+        AuthUI.DEFAULT_COUNTRIES,
+        document.getElementById('complete-mobile-hint')
+      );
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('google_success') === '1') {
+        showAlert('alert-box', 'Completing Google sign-in...', 'info');
+        try {
+          await api.fetchSession();
+          window.location.href = '/dashboard.html';
+          return;
+        } catch (err) {
+          showAlert('alert-box', err.message || 'Could not finalize Google sign-in.');
+        }
+      }
+      if (params.get('oauth_error')) {
+        showAlert('alert-box', params.get('oauth_error'));
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('oauth_error');
+        window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      }
+      if (params.get('mode') === 'password') {
+        switchTab('password');
+      }
+
+      try {
+        authConfig = await api.getAuthConfig();
+        if (authConfig && authConfig.countries) {
+          AuthUI.populateCountrySelect(
+            document.getElementById('complete-country-iso'),
+            authConfig.countries,
+            document.getElementById('complete-mobile-hint')
+          );
+        }
+      } catch (e) {
+        // Use fallback countries
+      }
+
+      document.getElementById('tab-email-otp').addEventListener('click', () => switchTab('email'));
+      document.getElementById('tab-password').addEventListener('click', () => switchTab('password'));
+      document.getElementById('google-btn').addEventListener('click', () => {
+        if (authConfig && !authConfig.google_enabled) {
+          showAlert('alert-box', 'Google OAuth 2.0 is not configured on the server yet. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env.');
+          return;
+        }
+        window.location.href = '/api/auth/google/login';
+      });
+
+      document.getElementById('email-send-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendEmailAuthOtp(false);
+      });
+      document.getElementById('resend-email-otp-btn').addEventListener('click', () => sendEmailAuthOtp(true));
+      document.getElementById('change-email-btn').addEventListener('click', () => {
+        document.getElementById('otp-verify-screen').style.display = 'none';
+        document.getElementById('email-send-form').style.display = 'block';
+        AuthUI.setFieldError(document.getElementById('login-otp-error'), '');
+      });
+      document.getElementById('verify-email-otp-btn').addEventListener('click', verifyEmailAuthOtp);
+      document.getElementById('complete-profile-form').addEventListener('submit', submitProfileCompletion);
+      document.getElementById('login-form').addEventListener('submit', handlePasswordLogin);
+    });
+
+    function switchTab(mode) {
+      showAlert('alert-box', '');
+      const isEmail = mode === 'email';
+      document.getElementById('tab-email-otp').classList.toggle('active', isEmail);
+      document.getElementById('tab-password').classList.toggle('active', !isEmail);
+      document.getElementById('panel-email-otp').style.display = isEmail ? 'block' : 'none';
+      document.getElementById('login-form').style.display = isEmail ? 'none' : 'block';
+    }
+
+    function startLoginResendCooldown(seconds) {
+      const btn = document.getElementById('resend-email-otp-btn');
+      if (resendTimer) clearInterval(resendTimer);
+      let remaining = seconds;
+      btn.disabled = true;
+      btn.textContent = `Resend (${remaining}s)`;
+      resendTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(resendTimer);
+          btn.disabled = false;
+          btn.textContent = 'Resend OTP';
+        } else {
+          btn.textContent = `Resend (${remaining}s)`;
+        }
+      }, 1000);
+    }
+
+    function startLoginExpiryTimer(seconds) {
+      const el = document.getElementById('login-otp-timer');
+      if (expiryTimer) clearInterval(expiryTimer);
+      let remaining = seconds;
+      const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      el.textContent = `Expires in ${fmt(remaining)}`;
+      expiryTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(expiryTimer);
+          el.textContent = 'OTP expired';
+          el.style.color = '#FCA5A5';
+        } else {
+          el.textContent = `Expires in ${fmt(remaining)}`;
+          el.style.color = 'var(--text-dim)';
+        }
+      }, 1000);
+    }
+
+    async function sendEmailAuthOtp(isResend) {
+      const emailInput = document.getElementById('otp-email');
+      const email = isResend ? activeEmail : emailInput.value.trim();
+      const errEl = document.getElementById('otp-email-error');
+      const continueBtn = document.getElementById('continue-email-btn');
+
+      showAlert('alert-box', '');
+      AuthUI.setFieldError(errEl, '');
+      AuthUI.setFieldError(document.getElementById('login-otp-error'), '');
+
+      if (!AuthUI.validateEmailSyntax(email)) {
+        AuthUI.setFieldError(errEl, 'Please enter a valid email address.');
+        return;
+      }
+
+      continueBtn.disabled = true;
+      continueBtn.innerHTML = '<span class="btn-spinner"></span> Sending OTP...';
+
+      try {
+        const res = await api.sendOtp(email, 'email_auth');
+        activeEmail = res.email;
+        document.getElementById('verify-target-email').textContent = activeEmail;
+        document.getElementById('email-send-form').style.display = 'none';
+        document.getElementById('otp-verify-screen').style.display = 'block';
+        AuthUI.clearOtpInputs(document.getElementById('login-otp-boxes'));
+        startLoginResendCooldown(res.resend_cooldown_seconds || 60);
+        startLoginExpiryTimer(res.expires_in_seconds || 300);
+        showToast('Verification code sent to your email.', 'success');
+      } catch (err) {
+        if (err.errorCode === 'EMAIL_DOES_NOT_EXIST' || (err.message || '').toLowerCase().includes("doesn't exist")) {
+          AuthUI.setFieldError(errEl, "Email doesn't exist");
+        } else if (err.errorCode === 'OTP_COOLDOWN' && err.data && err.data.retry_after_seconds) {
+          startLoginResendCooldown(err.data.retry_after_seconds);
+          showAlert('alert-box', err.message);
+        } else {
+          showAlert('alert-box', err.message || 'Unable to send OTP.');
+        }
+      } finally {
+        continueBtn.disabled = false;
+        continueBtn.textContent = 'Continue with Email';
+      }
+    }
+
+    async function verifyEmailAuthOtp() {
+      const code = AuthUI.getOtpValue(document.getElementById('login-otp-boxes'));
+      const errEl = document.getElementById('login-otp-error');
+      const btn = document.getElementById('verify-email-otp-btn');
+
+      AuthUI.setFieldError(errEl, '');
+      if (code.length !== 6) {
+        AuthUI.setFieldError(errEl, 'Please enter all 6 digits of the OTP.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span> Verifying...';
+
+      try {
+        const res = await api.verifyOtp(activeEmail, code, 'email_auth');
+        if (res.account_exists && res.auth) {
+          showToast('Signed in successfully!', 'success');
+          window.location.href = '/dashboard.html';
+          return;
+        }
+        verificationToken = res.verification_token;
+        document.getElementById('verified-email-badge').textContent = res.email;
+        document.getElementById('otp-verify-screen').style.display = 'none';
+        document.getElementById('complete-profile-form').style.display = 'block';
+      } catch (err) {
+        AuthUI.setFieldError(errEl, err.message || 'Invalid verification code.');
+        btn.disabled = false;
+        btn.textContent = 'Verify & Continue';
+      }
+    }
+
+    async function submitProfileCompletion(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('complete-first-name').value.trim();
+      const lastName = document.getElementById('complete-last-name').value.trim();
+      const countryIso = document.getElementById('complete-country-iso').value;
+      const mobileNumber = document.getElementById('complete-mobile').value.trim();
+      const emailUpdatesOptIn = document.getElementById('complete-email-updates').checked;
+      const termsAccepted = document.getElementById('complete-terms').checked;
+
+      AuthUI.setFieldError(document.getElementById('complete-fn-error'), '');
+      AuthUI.setFieldError(document.getElementById('complete-ln-error'), '');
+      AuthUI.setFieldError(document.getElementById('complete-mobile-error'), '');
+      AuthUI.setFieldError(document.getElementById('complete-terms-error'), '');
+
+      let invalid = false;
+      if (!firstName) { AuthUI.setFieldError(document.getElementById('complete-fn-error'), 'First Name is required.'); invalid = true; }
+      if (!lastName) { AuthUI.setFieldError(document.getElementById('complete-ln-error'), 'Last Name is required.'); invalid = true; }
+      if (!AuthUI.validateMobile(countryIso, mobileNumber)) {
+        AuthUI.setFieldError(document.getElementById('complete-mobile-error'), 'Invalid mobile number for selected country.');
+        invalid = true;
+      }
+      if (!termsAccepted) { AuthUI.setFieldError(document.getElementById('complete-terms-error'), 'You must accept the Terms & Conditions.'); invalid = true; }
+      if (invalid) return;
+
+      const btn = document.getElementById('complete-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span> Creating Account...';
+
+      try {
+        await api.registerWithOtp({
+          firstName,
+          lastName,
+          email: activeEmail,
+          countryIso,
+          mobileNumber,
+          verificationToken,
+          emailUpdatesOptIn,
+          termsAccepted
+        });
+        showToast('Account created! Redirecting...', 'success');
+        window.location.href = '/dashboard.html';
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+        showAlert('alert-box', err.message || 'Account completion failed.');
+      }
+    }
+
+    async function handlePasswordLogin(e) {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -51,7 +405,7 @@
 
       showAlert('alert-box', '');
       submitBtn.disabled = true;
-      submitBtn.innerText = 'Authenticating...';
+      submitBtn.innerHTML = '<span class="btn-spinner"></span> Authenticating...';
 
       try {
         await api.login(email, password);
@@ -59,9 +413,9 @@
       } catch (err) {
         showAlert('alert-box', err.message || 'Login failed. Please verify credentials.');
         submitBtn.disabled = false;
-        submitBtn.innerText = 'Sign In';
+        submitBtn.textContent = 'Sign In';
       }
-    });
+    }
   </script>
 </body>
 </html>

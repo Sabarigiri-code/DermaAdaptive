@@ -1,8 +1,89 @@
 import json
+import os
 from decimal import Decimal
-from typing import Dict, Any, List, Optional
+from pathlib import Path
+from typing import Dict, Any, List, Optional, Tuple
 from sqlalchemy.orm import Session
-from app.models import SkinAnalysis, SkinFeature, ProgressRecord
+from app.models import SkinAnalysis, SkinFeature, ProgressRecord, as_utc, utc_iso
+
+DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+
+
+def get_upload_dir() -> Path:
+    """Return the configured upload directory (env UPLOAD_DIR or project uploads/)."""
+    configured = (os.getenv("UPLOAD_DIR") or "").strip()
+    return Path(configured) if configured else DEFAULT_UPLOAD_DIR
+
+
+def resolve_safe_upload_path(raw_path: str, upload_dir: Optional[Path] = None) -> Optional[Path]:
+    """
+    Resolve a stored image_file_path safely inside upload_dir.
+    Returns None for traversal attempts, symlinks escaping upload_dir, null bytes,
+    sentinel values, or paths outside upload_dir.
+    """
+    if not raw_path or "\x00" in raw_path:
+        return None
+    cleaned = raw_path.strip()
+    if not cleaned or cleaned.lower() == "uploads/in-memory":
+        return None
+
+    base_dir = (upload_dir or get_upload_dir()).resolve(strict=False)
+    normalized = cleaned.replace("\\", "/")
+
+    # Reject Windows drive-letter paths unless they resolve strictly inside base_dir
+    raw_candidate = Path(cleaned)
+    if raw_candidate.is_absolute() or (len(cleaned) >= 2 and cleaned[1] == ":"):
+        candidate = raw_candidate
+    else:
+        rel = normalized
+        if rel.lower().startswith("uploads/"):
+            rel = rel[len("uploads/"):]
+        if not rel or rel.startswith("/"):
+            return None
+        candidate = base_dir / rel
+
+    # Reject symlinks along candidate path inside base_dir
+    try:
+        if candidate.is_symlink():
+            return None
+    except OSError:
+        return None
+
+    resolved = candidate.resolve(strict=False)
+    if resolved == base_dir or not resolved.is_relative_to(base_dir):
+        return None
+
+    # Double-check intermediate parents between resolved and base_dir for symlinks
+    cur = candidate
+    while True:
+        try:
+            if cur.is_symlink():
+                return None
+        except OSError:
+            return None
+        if cur.parent == cur:
+            break
+        cur_resolved = cur.resolve(strict=False)
+        if cur_resolved == base_dir:
+            break
+        cur = cur.parent
+
+    return resolved
+
+
+def get_analysis_photo_status(raw_path: Optional[str], upload_dir: Optional[Path] = None) -> Tuple[bool, str]:
+    """Classify an analysis record's photo state without exposing filesystem paths."""
+    cleaned = (raw_path or "").strip()
+    if not cleaned:
+        return False, "deleted"
+    if cleaned.lower() == "uploads/in-memory":
+        return False, "in_memory"
+    safe_path = resolve_safe_upload_path(cleaned, upload_dir=upload_dir)
+    if safe_path is None:
+        return False, "unsafe"
+    if safe_path.is_file():
+        return True, "stored"
+    return False, "missing"
 
 
 def evaluate_feature_comparison(
@@ -65,13 +146,13 @@ def evaluate_feature_comparison(
 
     days_elapsed = 0
     if baseline_analysis.created_at and current_analysis.created_at:
-        days_elapsed = max(0, (current_analysis.created_at - baseline_analysis.created_at).days)
+        days_elapsed = max(0, (as_utc(current_analysis.created_at) - as_utc(baseline_analysis.created_at)).days)
 
     return {
         "baseline_analysis_id": baseline_analysis.id,
-        "baseline_date": baseline_analysis.created_at.isoformat() if baseline_analysis.created_at else None,
+        "baseline_date": utc_iso(baseline_analysis.created_at) or None,
         "current_analysis_id": current_analysis.id,
-        "current_date": current_analysis.created_at.isoformat() if current_analysis.created_at else None,
+        "current_date": utc_iso(current_analysis.created_at) or None,
         "days_elapsed": days_elapsed,
         "deltas": deltas,
         "overall_status": status,
@@ -130,13 +211,16 @@ def get_user_progress_summary(db: Session, user_id: int) -> Dict[str, Any]:
     history_points = []
     for a in analyses:
         f_map = {f.feature_name: float(f.feature_value) for f in a.features}
+        has_photo, photo_status = get_analysis_photo_status(a.image_file_path)
         history_points.append({
             "analysis_id": a.id,
-            "date": a.created_at.isoformat() if a.created_at else None,
+            "date": utc_iso(a.created_at) or None,
             "skin_type": a.detected_skin_type,
             "quality_score": float(a.quality_score),
             "features": f_map,
-            "concerns": a.notes.split(",") if a.notes else []
+            "concerns": a.notes.split(",") if a.notes else [],
+            "has_photo": has_photo,
+            "photo_status": photo_status,
         })
 
     if analysis_count == 1:
@@ -144,9 +228,9 @@ def get_user_progress_summary(db: Session, user_id: int) -> Dict[str, Any]:
             "has_data": True,
             "analysis_count": 1,
             "baseline_analysis_id": baseline.id,
-            "baseline_date": baseline.created_at.isoformat() if baseline.created_at else None,
+            "baseline_date": utc_iso(baseline.created_at) or None,
             "latest_analysis_id": latest.id,
-            "latest_date": latest.created_at.isoformat() if latest.created_at else None,
+            "latest_date": utc_iso(latest.created_at) or None,
             "days_elapsed": 0,
             "deltas": [],
             "overall_status": "baseline_established",

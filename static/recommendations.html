@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adaptive Recommendations & Routines — DermaAdaptive</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,9 +118,13 @@
           <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 0.85rem; border-radius: var(--radius-md);">
             <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.35rem;">
               <span>Signal Alignment (Φc)</span>
-              <strong id="evConflictVal" style="color: var(--color-primary);">Aligned</strong>
+              <strong id="evConflictVal" style="color: var(--color-primary);">No Contradiction</strong>
             </div>
-            <small style="color: var(--text-muted); font-size: 0.78rem; display: block;" id="evConflictDesc">Zero contradictory signals detected.</small>
+            <div style="display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.35rem;">
+              <span>C<sub>score</sub>: <strong id="evContradictionScore" style="color: #F8FAFC;">0.0000</strong></span>
+              <span>Φ<sub>c</sub>: <strong id="evConsistencyFactor" style="color: #F8FAFC;">1.0000</strong></span>
+            </div>
+            <small style="color: var(--text-muted); font-size: 0.78rem; display: block;" id="evConflictDesc">No contradictory signals detected across visual &amp; experiential evidence.</small>
           </div>
         </div>
       </div>
@@ -133,12 +138,15 @@
       </div>
 
       <div id="noRecNotice" class="glass-card" style="display: none; text-align: center; padding: 3.5rem 1.5rem; margin-bottom: 3rem;">
-        <span style="font-size: 3rem;">📋</span>
-        <h3 style="margin-top: 1rem; font-size: 1.4rem; font-weight: 700;">No Routine Generated Yet</h3>
-        <p style="color: var(--text-secondary); max-width: 480px; margin: 0.5rem auto 1.5rem; font-size: 0.95rem;">
-          Trigger an instant recommendation run to compute your customized morning and evening skincare regimens.
+        <span style="font-size: 3rem;" id="noRecIcon">📷</span>
+        <h3 style="margin-top: 1rem; font-size: 1.4rem; font-weight: 700;" id="noRecTitle">Upload a Facial Photo First</h3>
+        <p style="color: var(--text-secondary); max-width: 500px; margin: 0.5rem auto 1.5rem; font-size: 0.95rem;" id="noRecDesc">
+          To get personalized AM and PM routines instead of generic products, upload and analyze a clear facial photo on the Dashboard first.
         </p>
-        <button class="btn btn-primary" onclick="runAdaptiveRecommendation()">Run Adaptive Routine Now</button>
+        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+          <a id="noRecUploadLink" href="/dashboard.html#facial-skin-analysis" class="btn btn-primary">Upload &amp; Analyze Photo &rarr;</a>
+          <button id="noRecRunBtn" class="btn btn-primary" style="display: none;" onclick="runAdaptiveRecommendation()">Run Adaptive Routine Now</button>
+        </div>
       </div>
 
       <div id="recContent" style="display: none;">
@@ -160,12 +168,17 @@
         <div class="grid-2" style="margin-bottom: 3rem;">
           <!-- Morning Routine -->
           <div class="glass-card">
-            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
-              <span style="font-size: 1.75rem;">🌅</span>
-              <div>
-                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;" id="amRoutineTitle">Morning (AM) Routine</h3>
-                <small style="color: var(--text-secondary);" id="amRoutineDesc">Photoprotection, barrier hydration, and environmental defense</small>
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1 1 220px; min-width: 0;">
+                <span style="font-size: 1.75rem; flex-shrink: 0;">🌅</span>
+                <div style="min-width: 0;">
+                  <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;" id="amRoutineTitle">Morning (AM) Routine</h3>
+                  <small style="color: var(--text-secondary);" id="amRoutineDesc">Photoprotection, barrier hydration, and environmental defense</small>
+                </div>
               </div>
+              <button type="button" id="saveAmRoutineBtn" class="btn btn-secondary btn-sm" onclick="saveCurrentRoutine('AM')" style="min-height: 36px; white-space: nowrap; flex-shrink: 0;">
+                Save AM Routine
+              </button>
             </div>
             <div id="amRoutineItems" style="display: flex; flex-direction: column; gap: 1rem;">
               <!-- AM items injected here -->
@@ -174,18 +187,39 @@
 
           <!-- Evening Routine -->
           <div class="glass-card">
-            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
-              <span style="font-size: 1.75rem;">🌙</span>
-              <div>
-                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;" id="pmRoutineTitle">Evening (PM) Routine</h3>
-                <small style="color: var(--text-secondary);" id="pmRoutineDesc">Deep recovery, barrier restoration, and cellular repair</small>
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1 1 220px; min-width: 0;">
+                <span style="font-size: 1.75rem; flex-shrink: 0;">🌙</span>
+                <div style="min-width: 0;">
+                  <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;" id="pmRoutineTitle">Evening (PM) Routine</h3>
+                  <small style="color: var(--text-secondary);" id="pmRoutineDesc">Deep recovery, barrier restoration, and cellular repair</small>
+                </div>
               </div>
+              <button type="button" id="savePmRoutineBtn" class="btn btn-secondary btn-sm" onclick="saveCurrentRoutine('PM')" style="min-height: 36px; white-space: nowrap; flex-shrink: 0;">
+                Save PM Routine
+              </button>
             </div>
             <div id="pmRoutineItems" style="display: flex; flex-direction: column; gap: 1rem;">
               <!-- PM items injected here -->
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Saved Routines Section -->
+    <div style="margin-top: 2.5rem;" id="savedRoutinesSection">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 700;">Saved Routines</h2>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">Save your AM/PM routines and log every product as used today with one click</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="loadSavedRoutines()">Refresh Saved</button>
+      </div>
+
+      <div id="savedRoutineAlert"></div>
+      <div id="savedRoutinesList" style="display: flex; flex-direction: column; gap: 1rem;">
+        <p style="color: var(--text-muted); padding: 0.5rem 0;">Loading saved routines...</p>
       </div>
     </div>
 
@@ -208,15 +242,98 @@
 
   <style>
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Accessible disabled & focus-visible states for recommendation action buttons */
+    #runAdaptiveBtn:disabled,
+    #runAdaptiveBtn:disabled:hover,
+    #generateRecBtn:disabled,
+    #generateRecBtn:disabled:hover {
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+      filter: grayscale(0.65);
+    }
+
+    #runAdaptiveBtn:disabled,
+    #runAdaptiveBtn:disabled:hover {
+      background: #1F2937;
+      color: #9CA3AF;
+      border-color: rgba(255, 255, 255, 0.12);
+      opacity: 0.78;
+    }
+
+    #generateRecBtn:disabled,
+    #generateRecBtn:disabled:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #9CA3AF;
+      border-color: rgba(255, 255, 255, 0.08);
+      opacity: 0.65;
+    }
+
+    #runAdaptiveBtn:not(:disabled):focus-visible,
+    #generateRecBtn:not(:disabled):focus-visible {
+      outline: 2px solid var(--primary, #10B981);
+      outline-offset: 2px;
+    }
   </style>
 
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      loadActiveRecommendation();
-      loadRecHistory();
+    let hasPhotoAnalysis = false;
+    let currentRecommendationData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await checkPhotoAnalysisStatus();
+      await loadActiveRecommendation();
+      await loadSavedRoutines();
+      await loadRecHistory();
     });
+
+    async function checkPhotoAnalysisStatus() {
+      const runAdaptiveBtn = document.getElementById('runAdaptiveBtn');
+      const generateRecBtn = document.getElementById('generateRecBtn');
+      try {
+        const res = await api.get('/api/analyses/history');
+        const list = res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+        hasPhotoAnalysis = list.length > 0;
+      } catch (err) {
+        hasPhotoAnalysis = false;
+      }
+
+      if (runAdaptiveBtn) {
+        runAdaptiveBtn.disabled = !hasPhotoAnalysis;
+        runAdaptiveBtn.title = hasPhotoAnalysis ? '' : 'Upload and analyze a facial photo on the Dashboard first.';
+      }
+      if (generateRecBtn) {
+        generateRecBtn.disabled = !hasPhotoAnalysis;
+        generateRecBtn.title = hasPhotoAnalysis ? '' : 'Upload and analyze a facial photo on the Dashboard first.';
+      }
+    }
+
+    function showEmptyNotice(needsPhoto) {
+      const empty = document.getElementById('noRecNotice');
+      const icon = document.getElementById('noRecIcon');
+      const title = document.getElementById('noRecTitle');
+      const desc = document.getElementById('noRecDesc');
+      const uploadLink = document.getElementById('noRecUploadLink');
+      const runBtn = document.getElementById('noRecRunBtn');
+
+      if (needsPhoto) {
+        if (icon) icon.innerText = '📷';
+        if (title) title.innerText = 'Upload a Facial Photo First';
+        if (desc) desc.innerText = 'To get personalized AM and PM routines instead of generic products, upload and analyze a clear facial photo on the Dashboard first.';
+        if (uploadLink) uploadLink.style.display = 'inline-flex';
+        if (runBtn) runBtn.style.display = 'none';
+      } else {
+        if (icon) icon.innerText = '📋';
+        if (title) title.innerText = 'No Routine Generated Yet';
+        if (desc) desc.innerText = 'Your facial analysis is ready. Run the adaptive algorithm to compute your personalized AM and PM skincare regimens.';
+        if (uploadLink) uploadLink.style.display = 'none';
+        if (runBtn) runBtn.style.display = 'inline-flex';
+      }
+      empty.style.display = 'block';
+    }
 
     async function loadActiveRecommendation() {
       const loading = document.getElementById('recLoading');
@@ -228,32 +345,46 @@
         empty.style.display = 'none';
         content.style.display = 'none';
 
+        if (!hasPhotoAnalysis) {
+          loading.style.display = 'none';
+          showEmptyNotice(true);
+          return;
+        }
+
         const res = await api.get('/api/recommendations/latest');
         loading.style.display = 'none';
 
-        const data = res && res.data ? res.data : res;
+        const data = (res && Object.prototype.hasOwnProperty.call(res, 'data')) ? res.data : res;
 
         if (!data || (!data.all_ranked_products && !data.allRankedProducts && (!data.items || data.items.length === 0))) {
-          empty.style.display = 'block';
+          showEmptyNotice(!hasPhotoAnalysis);
           return;
         }
 
         renderRecommendationData(data);
       } catch (err) {
         loading.style.display = 'none';
-        empty.style.display = 'block';
+        showEmptyNotice(!hasPhotoAnalysis);
       }
     }
 
     function renderRecommendationData(data) {
       if (!data) return;
+      currentRecommendationData = data;
       const empty = document.getElementById('noRecNotice');
       const content = document.getElementById('recContent');
       empty.style.display = 'none';
       content.style.display = 'block';
 
+      const amSteps = (data.am_routine && data.am_routine.steps) || (data.amRoutine && data.amRoutine.steps) || [];
+      const pmSteps = (data.pm_routine && data.pm_routine.steps) || (data.pmRoutine && data.pmRoutine.steps) || [];
+      const saveAmBtn = document.getElementById('saveAmRoutineBtn');
+      const savePmBtn = document.getElementById('savePmRoutineBtn');
+      if (saveAmBtn) saveAmBtn.disabled = amSteps.length === 0;
+      if (savePmBtn) savePmBtn.disabled = pmSteps.length === 0;
+
       document.getElementById('recStatusBadge').innerText = data.status || 'Active Routine';
-      document.getElementById('recMetaTimestamp').innerText = 'Generated: ' + new Date(data.created_at || data.createdAt || Date.now()).toLocaleString();
+      document.getElementById('recMetaTimestamp').innerText = 'Generated: ' + parseApiDate(data.created_at || data.createdAt).toLocaleString();
       document.getElementById('recTargetSkinBadge').innerText = 'Skin: ' + (data.user_skin_type || data.userSkinType || 'Custom').toUpperCase();
 
       const concerns = data.user_primary_concerns || data.userPrimaryConcerns || [];
@@ -280,38 +411,254 @@
       }
     }
 
+    function formatSupportingFactors(raw) {
+      if (!raw) return '';
+      let parsed = null;
+      if (typeof raw === 'object') {
+        parsed = raw;
+      } else if (typeof raw === 'string') {
+        const trimmed = raw.trim();
+        if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+          try { parsed = JSON.parse(trimmed); } catch (e) { parsed = null; }
+        }
+      }
+      if (!parsed || typeof parsed !== 'object') {
+        return `<small style="font-size: 0.8rem; color: #38BDF8; display: block;">⚡ ${escapeHtml(String(raw))}</small>`;
+      }
+
+      const mainText = parsed.factors ? `<div style="font-size: 0.8rem; color: #38BDF8; margin-bottom: 0.45rem;">⚡ ${escapeHtml(parsed.factors)}</div>` : '';
+      const chips = [];
+      if (parsed.reliability_score !== undefined && parsed.reliability_score !== null) {
+        chips.push(`R: ${Number(parsed.reliability_score).toFixed(2)}`);
+      }
+      if (parsed.base_score !== undefined && parsed.base_score !== null) {
+        chips.push(`Base: ${Number(parsed.base_score).toFixed(0)}`);
+      }
+      if (parsed.delta_score !== undefined && parsed.delta_score !== null) {
+        const d = Number(parsed.delta_score);
+        chips.push(`Δ: ${d >= 0 ? '+' : ''}${d.toFixed(1)}`);
+      }
+      if (parsed.adaptation_factor !== undefined && parsed.adaptation_factor !== null) {
+        chips.push(`A: ${Number(parsed.adaptation_factor).toFixed(2)}`);
+      }
+      if (parsed.adaptation_level) {
+        chips.push(String(parsed.adaptation_level).replace(/_/g, ' '));
+      }
+      if (parsed.trend) {
+        chips.push(`Trend: ${String(parsed.trend).replace(/_/g, ' ')}`);
+      }
+
+      const chipsHtml = chips.length
+        ? `<div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">${chips.map(c => `<span style="font-size: 0.7rem; padding: 0.18rem 0.5rem; border-radius: 9999px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.22); color: #BAE6FD;">${escapeHtml(c)}</span>`).join('')}</div>`
+        : '';
+
+      return `<div style="margin-top: 0.35rem;">${mainText}${chipsHtml}</div>`;
+    }
+
+    function resolveSlotSelectionReason(prod, routineSlot) {
+      const slot = String(routineSlot || '').toUpperCase().trim();
+      if (slot !== 'AM' && slot !== 'PM') {
+        return {
+          text: 'AM/PM selection note: routine slot unavailable.',
+          isAvailable: false,
+          matchedTerms: [],
+        };
+      }
+
+      const safeProd = (prod && typeof prod === 'object') ? prod : {};
+      const catName = String(safeProd.category_name || safeProd.categoryName || '').trim().toLowerCase();
+      const name = String(safeProd.name || '').toLowerCase();
+      const desc = String(safeProd.description || '').toLowerCase();
+      const instructions = String(safeProd.usage_instructions || safeProd.usageInstructions || '').toLowerCase();
+      const text = ` ${name} ${desc} ${instructions} `;
+
+      const findMatches = (entries) => {
+        const found = [];
+        entries.forEach(({ term, label }) => {
+          if (text.includes(term) && !found.includes(label)) {
+            found.push(label);
+          }
+        });
+        return found;
+      };
+
+      const amPrimary = [
+        { term: ' am ', label: 'AM' },
+        { term: 'good morning', label: 'Good Morning' },
+        { term: 'morning', label: 'morning' },
+        { term: 'daytime', label: 'daytime' },
+        { term: ' spf', label: 'SPF' },
+        { term: 'sunscreen', label: 'sunscreen' },
+        { term: 'relief sun', label: 'Relief Sun' },
+        { term: 'anthelios', label: 'Anthelios' },
+      ];
+      const pmPrimary = [
+        { term: ' pm ', label: 'PM' },
+        { term: 'night', label: 'night' },
+        { term: 'overnight', label: 'overnight' },
+        { term: 'sleep', label: 'sleep' },
+        { term: 'bedtime', label: 'bedtime' },
+      ];
+      const exfoliantTerms = [
+        { term: 'salicylic', label: 'salicylic' },
+        { term: 'glycolic', label: 'glycolic' },
+        { term: 'bha', label: 'BHA' },
+        { term: 'aha', label: 'AHA' },
+        { term: 'retinol', label: 'retinol' },
+        { term: 'exfoliat', label: 'exfoliating' },
+      ];
+      const daytimeTerms = [
+        { term: 'water gel', label: 'water gel' },
+        { term: 'lightweight', label: 'lightweight' },
+        { term: 'refreshing', label: 'refreshing' },
+        { term: 'niacinamide', label: 'niacinamide' },
+        { term: 'hyaluronic', label: 'hyaluronic' },
+        { term: 'oil-free', label: 'oil-free' },
+        { term: 'green tea', label: 'green tea' },
+        { term: 'ectoin', label: 'ectoin' },
+        { term: 'zinc oxide', label: 'zinc oxide' },
+        { term: 'fluid', label: 'fluid' },
+      ];
+      const nighttimeTerms = [
+        { term: 'double repair', label: 'double repair' },
+        { term: 'barrier repair', label: 'barrier repair' },
+        { term: 'recovery', label: 'recovery' },
+        { term: 'restorative', label: 'restorative' },
+        { term: 'snail', label: 'snail' },
+        { term: 'ceramide', label: 'ceramide' },
+        { term: 'gentle', label: 'gentle' },
+        { term: 'hydrating', label: 'hydrating' },
+        { term: 'creamy', label: 'creamy' },
+        { term: 'pore cleansing', label: 'pore cleansing' },
+        { term: 'soothing', label: 'soothing' },
+      ];
+
+      if (slot === 'AM') {
+        if (catName === 'sunscreen') {
+          return {
+            text: 'Sunscreen category is assigned to the AM routine only.',
+            isAvailable: true,
+            matchedTerms: ['Sunscreen'],
+          };
+        }
+        const primary = findMatches(amPrimary);
+        if (primary.length > 0) {
+          return {
+            text: `Product data matches AM term(s): ${primary.join(', ')}.`,
+            isAvailable: true,
+            matchedTerms: primary,
+          };
+        }
+        const secondary = findMatches(daytimeTerms);
+        if (secondary.length > 0) {
+          return {
+            text: `Product data matches daytime term(s): ${secondary.join(', ')}.`,
+            isAvailable: true,
+            matchedTerms: secondary,
+          };
+        }
+        return {
+          text: 'No explicit AM slot metadata returned by the API.',
+          isAvailable: false,
+          matchedTerms: [],
+        };
+      }
+
+      const primary = findMatches(pmPrimary);
+      const exfoliants = findMatches(exfoliantTerms);
+      const combinedPrimary = primary.concat(exfoliants.filter((t) => !primary.includes(t)));
+      if (combinedPrimary.length > 0) {
+        return {
+          text: `Product data matches PM term(s): ${combinedPrimary.join(', ')}.`,
+          isAvailable: true,
+          matchedTerms: combinedPrimary,
+        };
+      }
+      const secondary = findMatches(nighttimeTerms);
+      if (secondary.length > 0) {
+        return {
+          text: `Product data matches nighttime term(s): ${secondary.join(', ')}.`,
+          isAvailable: true,
+          matchedTerms: secondary,
+        };
+      }
+      return {
+        text: 'No explicit PM slot metadata returned by the API.',
+        isAvailable: false,
+        matchedTerms: [],
+      };
+    }
+
+    function getProductUsageInstructions(prod) {
+      const safeProd = (prod && typeof prod === 'object') ? prod : {};
+      const raw = safeProd.usage_instructions !== undefined && safeProd.usage_instructions !== null
+        ? safeProd.usage_instructions
+        : safeProd.usageInstructions;
+      if (typeof raw !== 'string') return '';
+      return raw.trim();
+    }
+
     function renderItems(items, container, routineSlot) {
       if (!items || items.length === 0) {
         container.innerHTML = '<p style="color: var(--text-muted); padding: 1rem 0;">No formulations assigned to this step slot.</p>';
         return;
       }
 
-      items.sort((a,b) => (a.rank_order || a.rankOrder || 0) - (b.rank_order || b.rankOrder || 0));
+      items.sort((a,b) => {
+        const order = { cleanser: 1, toner: 2, serum: 3, moisturizer: 4, sunscreen: 5 };
+        const ca = ((a.product && (a.product.category_name || a.product.categoryName)) || '').toLowerCase();
+        const cb = ((b.product && (b.product.category_name || b.product.categoryName)) || '').toLowerCase();
+        return (order[ca] || 99) - (order[cb] || 99);
+      });
 
-      items.forEach(item => {
+      items.forEach((item, idx) => {
         const prod = item.product || {};
         const div = document.createElement('div');
-        div.style.cssText = 'background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem; transition: transform 0.2s ease;';
+        div.style.cssText = 'background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem; transition: border-color 0.2s ease;';
 
         const matchScore = item.match_score || item.matchScore || 0;
         const baseScore = (item.base_score !== undefined && item.base_score !== null) ? item.base_score : item.baseScore;
         const deltaScore = (item.delta_score !== undefined && item.delta_score !== null) ? item.delta_score : item.deltaScore;
         const reason = item.match_reason || item.matchReason || '';
         const supporting = item.supporting_factors || item.supportingFactors || '';
+        const stepOrder = idx + 1;
+        const catName = prod.category_name || prod.categoryName || 'Treatment';
+        const slotInfo = resolveSlotSelectionReason(prod, routineSlot);
+        const usageText = getProductUsageInstructions(prod);
+
+        const catalogParams = new URLSearchParams();
+        if (prod.id !== undefined && prod.id !== null) catalogParams.set('productId', String(prod.id));
+        if (prod.name) catalogParams.set('productName', prod.name);
+        catalogParams.set('score', String(Math.round(matchScore)));
+        catalogParams.set('step', String(stepOrder));
+        if (catName) catalogParams.set('category', catName);
+        if (routineSlot) catalogParams.set('slot', routineSlot);
+        const catalogHref = `/products.html?${catalogParams.toString()}`;
+
+        const slotHeading = routineSlot ? `Why ${escapeHtml(routineSlot)}:` : 'Slot note:';
+        const usageHtml = usageText
+          ? `<div class="routine-usage" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; overflow-wrap: anywhere;"><strong style="color: #E2E8F0;">How to use:</strong> ${escapeHtml(usageText)}</div>`
+          : `<div class="routine-usage routine-usage-missing" style="font-size: 0.78rem; color: var(--text-dim); line-height: 1.45;"><strong style="color: var(--text-muted);">How to use:</strong> Not provided in catalog.</div>`;
 
         div.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
-            <div style="flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1rem;">
+            <div style="flex: 1 1 220px; min-width: 0;">
               <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.4rem;">
-                <span class="badge badge-blue" style="font-size: 0.72rem;">Step ${item.rank_order || item.rankOrder || 1} • ${prod.category_name || prod.categoryName || 'Treatment'}</span>
+                <span class="badge badge-blue" style="font-size: 0.72rem;">Step ${stepOrder} • ${escapeHtml(catName)}</span>
                 <span class="badge badge-green" style="font-size: 0.72rem;">Match: ${Math.round(matchScore)} pts</span>
                 ${baseScore !== undefined && baseScore !== null && deltaScore !== undefined && deltaScore !== null ? `<span class="badge" style="background: rgba(139,92,246,0.15); color: #A78BFA; font-size: 0.72rem;">Base: ${baseScore} • Δ: ${Number(deltaScore) >= 0 ? '+' : ''}${deltaScore}</span>` : ''}
               </div>
-              <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; font-weight: 700; color: #F8FAFC;">${prod.name || 'Formulation'}</h4>
-              <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 0.4rem 0; line-height: 1.4;">${reason}</p>
-              ${supporting ? `<small style="font-size: 0.8rem; color: #38BDF8; display: block;">⚡ ${supporting}</small>` : ''}
+              <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; font-weight: 700; color: #F8FAFC; overflow-wrap: anywhere;">${escapeHtml(prod.name || 'Formulation')}</h4>
+              ${reason ? `<p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 0.4rem 0; line-height: 1.4; overflow-wrap: anywhere;">${escapeHtml(reason)}</p>` : ''}
+              ${formatSupportingFactors(supporting)}
             </div>
-            <a href="/products.html" class="btn btn-secondary btn-sm" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; white-space: nowrap;">Catalog &rarr;</a>
+            <a href="${catalogHref}" class="btn btn-secondary btn-sm" style="font-size: 0.78rem; padding: 0.4rem 0.8rem; min-height: 36px; white-space: nowrap; flex-shrink: 0;">Catalog &rarr;</a>
+          </div>
+          <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 0.35rem;">
+            <div class="routine-slot-reason" style="font-size: 0.8rem; color: ${slotInfo.isAvailable ? '#BAE6FD' : 'var(--text-dim)'}; line-height: 1.45; overflow-wrap: anywhere;">
+              <strong style="color: ${slotInfo.isAvailable ? '#38BDF8' : 'var(--text-muted)'};">${slotHeading}</strong> ${escapeHtml(slotInfo.text)}
+            </div>
+            ${usageHtml}
           </div>
         `;
         container.appendChild(div);
@@ -319,6 +666,11 @@
     }
 
     async function runAdaptiveRecommendation() {
+      if (!hasPhotoAnalysis) {
+        showToast('Please upload and analyze a facial photo on the Dashboard first.', 'error');
+        showEmptyNotice(true);
+        return;
+      }
       const btn = document.getElementById('runAdaptiveBtn');
       btn.disabled = true;
       btn.innerText = 'Evaluating Gate...';
@@ -335,12 +687,17 @@
       } catch (err) {
         showToast('Failed to run adaptive recommendation: ' + (err.message || 'Error'), 'error');
       } finally {
-        btn.disabled = false;
+        btn.disabled = !hasPhotoAnalysis;
         btn.innerHTML = '<span>🧬</span> Run Adaptive Algorithm';
       }
     }
 
     async function generateNewRecommendation() {
+      if (!hasPhotoAnalysis) {
+        showToast('Please upload and analyze a facial photo on the Dashboard first.', 'error');
+        showEmptyNotice(true);
+        return;
+      }
       const btn = document.getElementById('generateRecBtn');
       btn.disabled = true;
       btn.innerText = 'Calculating...';
@@ -354,9 +711,135 @@
       } catch (err) {
         showToast('Failed to generate recommendation: ' + (err.message || 'Error'), 'error');
       } finally {
-        btn.disabled = false;
+        btn.disabled = !hasPhotoAnalysis;
         btn.innerHTML = '<span>⚡</span> Standard Recompute';
       }
+    }
+
+    function resolveContradictionDiagnostics(breakdown) {
+      const safe = (breakdown && typeof breakdown === 'object') ? breakdown : {};
+
+      const parseFinite = (val) => {
+        if (typeof val === 'number') {
+          return Number.isFinite(val) ? val : null;
+        }
+        if (typeof val === 'string' && val.trim() !== '') {
+          const parsed = Number(val);
+          return Number.isFinite(parsed) ? parsed : null;
+        }
+        return null;
+      };
+
+      const rawC = (safe.contradiction_score !== undefined && safe.contradiction_score !== null)
+        ? safe.contradiction_score
+        : safe.contradictionScore;
+      const rawPhi = (safe.consistency_factor !== undefined && safe.consistency_factor !== null)
+        ? safe.consistency_factor
+        : safe.consistencyFactor;
+
+      const cScore = parseFinite(rawC);
+      const phiFactor = parseFinite(rawPhi);
+      const isFlagged = Boolean(safe.is_contradictory || safe.isContradictory);
+
+      const cScoreText = cScore !== null ? cScore.toFixed(4) : 'N/A';
+      const phiText = phiFactor !== null ? phiFactor.toFixed(4) : 'N/A';
+
+      // Derive 3 quantitative states without relying only on the Boolean isContradictory flag
+      if (cScore !== null) {
+        if (cScore >= 0.8) {
+          return {
+            state: 'strong',
+            label: 'Strong Contradiction',
+            color: '#EF4444',
+            cScoreText,
+            phiText,
+            description: 'Strong contradiction between visual progress and user feedback; major consistency penalty applied.'
+          };
+        }
+        if (cScore > 0) {
+          return {
+            state: 'partial',
+            label: 'Partial Contradiction',
+            color: '#F59E0B',
+            cScoreText,
+            phiText,
+            description: isFlagged
+              ? 'Partial contradiction detected (flagged due to reported breakout); quantitative consistency attenuation applied.'
+              : 'Partial contradiction detected between visual progress and user feedback; quantitative consistency attenuation applied.'
+          };
+        }
+        if (phiFactor !== null && phiFactor < 1.0) {
+          const isStrongPhi = phiFactor <= 0.76;
+          return {
+            state: isStrongPhi ? 'strong' : 'partial',
+            label: isStrongPhi ? 'Strong Contradiction' : 'Partial Contradiction',
+            color: isStrongPhi ? '#EF4444' : '#F59E0B',
+            cScoreText,
+            phiText,
+            description: 'Consistency factor indicates attenuation from conflicting evidence signals.'
+          };
+        }
+        if (isFlagged) {
+          return {
+            state: 'partial',
+            label: 'Partial Contradiction',
+            color: '#F59E0B',
+            cScoreText,
+            phiText,
+            description: 'Contradiction flag raised between visual progress and user feedback; review signals carefully.'
+          };
+        }
+        return {
+          state: 'none',
+          label: 'No Contradiction',
+          color: '#10B981',
+          cScoreText,
+          phiText,
+          description: 'No contradictory signals detected across visual & experiential evidence.'
+        };
+      }
+
+      if (phiFactor !== null) {
+        if (phiFactor < 1.0) {
+          const isStrongPhi = phiFactor <= 0.76;
+          return {
+            state: isStrongPhi ? 'strong' : 'partial',
+            label: isStrongPhi ? 'Strong Contradiction' : 'Partial Contradiction',
+            color: isStrongPhi ? '#EF4444' : '#F59E0B',
+            cScoreText,
+            phiText,
+            description: 'Consistency factor indicates attenuation from conflicting evidence signals.'
+          };
+        }
+        return {
+          state: 'none',
+          label: 'No Contradiction',
+          color: '#10B981',
+          cScoreText,
+          phiText,
+          description: 'No contradictory signals detected across visual & experiential evidence.'
+        };
+      }
+
+      if (isFlagged) {
+        return {
+          state: 'strong',
+          label: 'Strong Contradiction',
+          color: '#EF4444',
+          cScoreText,
+          phiText,
+          description: 'Contradiction detected between visual progress and user feedback; quantitative scores unavailable.'
+        };
+      }
+
+      return {
+        state: 'unavailable',
+        label: 'Unavailable',
+        color: '#94A3B8',
+        cScoreText,
+        phiText,
+        description: 'Contradiction diagnostics unavailable for this response.'
+      };
     }
 
     function displayAdaptiveDiagnostics(result) {
@@ -368,7 +851,7 @@
       const trend = result.longitudinal_trend || result.longitudinalTrend || 'STABLE';
       const adaptation = result.adaptation_level || result.adaptationLevel || 'CONSERVATIVE_ADAPTATION';
       const explanation = result.explanation || '';
-      const breakdown = result.evidence_breakdown || result.evidenceBreakdown || {};
+      const breakdown = (result && (result.evidence_breakdown || result.evidenceBreakdown)) || {};
 
       const factor = (result.adaptation_factor !== undefined) ? result.adaptation_factor : (result.adaptationFactor !== undefined ? result.adaptationFactor : 1.0);
 
@@ -401,12 +884,171 @@
       document.getElementById('evFeedbackVal').innerText = (eFb * 100).toFixed(0) + '%';
       document.getElementById('evFeedbackBar').style.width = (eFb * 100) + '%';
 
-      const isConflict = breakdown.is_contradictory || breakdown.isContradictory;
-      document.getElementById('evConflictVal').innerText = isConflict ? 'Divergent' : 'Aligned';
-      document.getElementById('evConflictVal').style.color = isConflict ? '#EF4444' : '#10B981';
-      document.getElementById('evConflictDesc').innerText = isConflict
-        ? 'Contradiction between CV features and user-reported tolerability; conservatism penalty applied.'
-        : 'Zero contradictory signals detected across visual & experiential evidence.';
+      const conflictInfo = resolveContradictionDiagnostics(breakdown);
+      const conflictValEl = document.getElementById('evConflictVal');
+      conflictValEl.innerText = conflictInfo.label;
+      conflictValEl.style.color = conflictInfo.color;
+      document.getElementById('evContradictionScore').innerText = conflictInfo.cScoreText;
+      document.getElementById('evConsistencyFactor').innerText = conflictInfo.phiText;
+      document.getElementById('evConflictDesc').innerText = conflictInfo.description;
+    }
+
+    function getLocalDateIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    async function saveCurrentRoutine(slot) {
+      const upperSlot = String(slot || '').toUpperCase();
+      const btn = document.getElementById(upperSlot === 'AM' ? 'saveAmRoutineBtn' : 'savePmRoutineBtn');
+      if (!currentRecommendationData) {
+        showAlert('savedRoutineAlert', 'No active recommendation available to save.', 'error');
+        showToast('No active recommendation available to save.', 'error');
+        return;
+      }
+
+      const group = upperSlot === 'AM'
+        ? (currentRecommendationData.am_routine || currentRecommendationData.amRoutine)
+        : (currentRecommendationData.pm_routine || currentRecommendationData.pmRoutine);
+      const steps = (group && Array.isArray(group.steps)) ? group.steps : [];
+      if (steps.length === 0) {
+        const msg = `No safe ${upperSlot} products available to save.`;
+        showAlert('savedRoutineAlert', msg, 'error');
+        showToast(msg, 'error');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Saving...';
+      }
+      showAlert('savedRoutineAlert', '');
+
+      try {
+        const productIds = steps
+          .map(s => s && s.product && s.product.id)
+          .filter(id => id !== undefined && id !== null);
+        const res = await api.post('/api/routines', {
+          routineType: upperSlot,
+          recommendationId: currentRecommendationData.id || null,
+          productIds,
+        });
+        const msg = (res && res.message) || `Saved ${upperSlot} routine.`;
+        showAlert('savedRoutineAlert', msg, 'success');
+        showToast(msg, 'success');
+        await loadSavedRoutines();
+      } catch (err) {
+        const msg = 'Failed to save routine: ' + (err.message || 'Error');
+        showAlert('savedRoutineAlert', msg, 'error');
+        showToast(msg, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = steps.length === 0;
+          btn.innerText = `Save ${upperSlot} Routine`;
+        }
+      }
+    }
+
+    async function loadSavedRoutines() {
+      const container = document.getElementById('savedRoutinesList');
+      if (!container) return;
+      try {
+        const res = await api.get('/api/routines');
+        const list = res && Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="glass-card" style="padding: 1.5rem; text-align: center;"><p style="color: var(--text-muted); margin: 0;">No saved routines yet. Use <strong>Save AM Routine</strong> or <strong>Save PM Routine</strong> above to save your current steps.</p></div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        list.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'glass-card';
+          card.style.padding = '1.25rem';
+          const slot = String(r.routine_type || r.routineType || 'AM').toUpperCase();
+          const items = Array.isArray(r.items) ? r.items : [];
+          const hasItems = items.length > 0;
+          const dateStr = parseApiDate(r.created_at || r.createdAt).toLocaleString();
+          const badgeClass = slot === 'PM' ? 'badge-purple' : 'badge-blue';
+          const itemsText = hasItems
+            ? items.map(it => `${it.order_index || it.orderIndex || 1}. ${escapeHtml(it.product_name || it.productName || 'Product')}`).join(' &bull; ')
+            : 'No products in this saved routine.';
+
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+              <div style="flex: 1 1 240px; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
+                  <strong style="color: #F8FAFC; font-size: 1rem;">${escapeHtml(r.name || 'Saved Routine')}</strong>
+                  <span class="badge ${badgeClass}" style="font-size: 0.7rem;">${escapeHtml(slot)}</span>
+                  <span class="badge" style="background: rgba(255,255,255,0.06); color: #CBD5E1; font-size: 0.7rem;">${items.length} product(s)</span>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.84rem; margin: 0 0 0.3rem 0; line-height: 1.45; overflow-wrap: anywhere;">${itemsText}</p>
+                <small style="color: var(--text-dim); font-size: 0.76rem;">Saved: ${escapeHtml(dateStr)}</small>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <button type="button" class="btn btn-primary btn-sm" id="logRoutineBtn-${r.id}" ${hasItems ? '' : 'disabled'} onclick="logRoutineUsed(${r.id}, '${escapeHtml(slot)}')" style="min-height: 36px; white-space: nowrap;">
+                  Log ${escapeHtml(slot)} Used Today
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedRoutine(${r.id})" style="min-height: 36px; white-space: nowrap;">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        container.innerHTML = '<p style="color: var(--text-muted);">Failed to load saved routines.</p>';
+      }
+    }
+
+    async function logRoutineUsed(routineId, slot) {
+      const btn = document.getElementById(`logRoutineBtn-${routineId}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Logging...';
+      }
+      showAlert('savedRoutineAlert', '');
+
+      try {
+        const res = await api.post(`/api/routines/${routineId}/log-used`, {
+          logDate: getLocalDateIso(),
+          timeOfDay: slot,
+        });
+        const info = res && res.data ? res.data : {};
+        const msg = (res && res.message) || 'Routine logged.';
+        const alertType = info.already_logged || info.alreadyLogged ? 'info' : 'success';
+        showAlert('savedRoutineAlert', msg, alertType);
+        showToast(msg, alertType);
+      } catch (err) {
+        const msg = 'Failed to log routine: ' + (err.message || 'Error');
+        showAlert('savedRoutineAlert', msg, 'error');
+        showToast(msg, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = `Log ${slot} Used Today`;
+        }
+      }
+    }
+
+    async function deleteSavedRoutine(routineId) {
+      if (!confirm('Delete this saved routine? Your usage log history will be kept.')) return;
+      showAlert('savedRoutineAlert', '');
+      try {
+        await api.delete(`/api/routines/${routineId}`);
+        showAlert('savedRoutineAlert', 'Saved routine deleted.', 'success');
+        showToast('Saved routine deleted.', 'success');
+        await loadSavedRoutines();
+      } catch (err) {
+        const msg = 'Failed to delete routine: ' + (err.message || 'Error');
+        showAlert('savedRoutineAlert', msg, 'error');
+        showToast(msg, 'error');
+      }
     }
 
     async function loadRecHistory() {
@@ -426,7 +1068,7 @@
           itemEl.className = 'glass-card';
           itemEl.style.padding = '1.25rem';
 
-          const dateStr = new Date(rec.created_at || rec.createdAt).toLocaleString();
+          const dateStr = parseApiDate(rec.created_at || rec.createdAt).toLocaleString();
           const isLatest = idx === 0;
 
           itemEl.innerHTML = `

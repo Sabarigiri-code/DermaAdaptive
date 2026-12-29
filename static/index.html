@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DermaAdaptive — Precision Facial Skincare Intelligence (2026 AI Architecture)</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,8 +27,11 @@
       </p>
 
       <div style="display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.75rem;">
-        <a href="/login.html" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.05rem;">
-          <span>🚀</span> Launch Skincare Studio
+        <a href="/register.html" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.05rem;">
+          <span>✨</span> Create Account
+        </a>
+        <a href="/login.html" class="btn btn-secondary" style="padding: 1rem 2.5rem; font-size: 1.05rem;">
+          <span>🚀</span> Sign In to Studio
         </a>
         <a href="/products.html" class="btn btn-secondary" style="padding: 1rem 2.5rem; font-size: 1.05rem;">
           <span>🧴</span> Explore Formulation Catalog
@@ -133,13 +137,13 @@
         </p>
       </div>
 
-      <div class="grid-3" style="gap: 1.75rem;">
+      <div class="grid-3" style="gap: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));">
         <div class="glass-card" style="border-top: 3px solid #EF4444;">
           <div style="font-size: 2rem; margin-bottom: 0.85rem;">🛡️</div>
           <div style="font-size: 0.75rem; color: #F87171; font-weight: 800; text-transform: uppercase;">Stage 1</div>
           <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0; color: #FFFFFF;">Hard Safety Filtering</h3>
           <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55;">
-            Strict 0-compromise elimination. If any product formulation intersects with user allergies or restricted actives, it is disqualified with a score of 0.
+            Strict 0-compromise elimination. Products containing user-restricted ingredients or user-reported breakouts are excluded across standard, adaptive, retained, and latest flows.
           </p>
         </div>
 
@@ -155,9 +159,9 @@
         <div class="glass-card" style="border-top: 3px solid #F59E0B;">
           <div style="font-size: 2rem; margin-bottom: 0.85rem;">⚖️</div>
           <div style="font-size: 0.75rem; color: #F59E0B; font-weight: 800; text-transform: uppercase;">Stage 4 & 5</div>
-          <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0;">Comedogenic & Budget</h3>
+          <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0;">Comedogenic & INR Budget</h3>
           <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55;">
-            Non-comedogenic formulations are prioritized; high-comedogenic ratings receive heavy penalties (-15 pts). Products are matched to economic budget tiers.
+            Non-comedogenic formulations are prioritized; high-comedogenic ratings receive penalties (-15 pts). Products match shared INR budget tiers (&le; &#8377;600, &le; &#8377;1,200, &#8377;1,200+).
           </p>
         </div>
 
@@ -166,16 +170,16 @@
           <div style="font-size: 0.75rem; color: var(--primary); font-weight: 800; text-transform: uppercase;">Computer Vision Subsystem</div>
           <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0; color: #FFFFFF;">Classical Image Diagnostics</h3>
           <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55;">
-            Laplacian blur variance filtering (threshold &ge; 100), luminance range checks, HSV/LAB erythema redness, and Canny edge gradient pore analysis.
+            Authenticated OpenCV 4 pipeline with Haar face detection, Laplacian blur check (&ge; 40), HSV/LAB oiliness &amp; redness, Canny edge texture analysis, and LOW / MEDIUM / HIGH quality labels.
           </p>
         </div>
 
         <div class="glass-card" style="border-top: 3px solid #A78BFA;">
           <div style="font-size: 2rem; margin-bottom: 0.85rem;">⛅</div>
           <div style="font-size: 0.75rem; color: #A78BFA; font-weight: 800; text-transform: uppercase;">Environmental Context</div>
-          <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0; color: #FFFFFF;">Open-Meteo Integration</h3>
+          <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0; color: #FFFFFF;">Open-Meteo Weather &amp; AQI</h3>
           <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55;">
-            Real-time ambient weather integration capturing temperature, relative humidity, and UV Index to automatically increase photoprotection and hydration levels.
+            Real-time temperature, humidity, UV index, and US AQI from Open-Meteo — plus optional user-triggered location lookup rounded to ~1 km without storing precise GPS coordinates.
           </p>
         </div>
 
@@ -184,8 +188,104 @@
           <div style="font-size: 0.75rem; color: #FB7185; font-weight: 800; text-transform: uppercase;">Stage 6 (Research Core)</div>
           <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0 0.5rem 0; color: #FFFFFF;">Reliability-Gated Adaptation</h3>
           <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55;">
-            Fuses 5 evidence dimensions into a reliability score R &in; [0, 1]. Attenuates noisy updates via factor A(R), preventing chaotic routine flipping.
+            Fuses 5 evidence dimensions into reliability score R &in; [0, 1] with quantitative contradiction diagnostics (C<sub>score</sub> &amp; &Phi;<sub>c</sub>), gating updates via A(R).
           </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Platform Capabilities & Quick Access -->
+    <section id="platform-features" style="margin-bottom: 5.5rem;">
+      <div style="text-align: center; max-width: 720px; margin: 0 auto 3rem auto;">
+        <span class="badge badge-blue">LATEST UPDATES</span>
+        <h2 class="serif-heading" style="font-size: 2.2rem; margin-top: 0.5rem; color: #FFFFFF;">
+          Interactive Features &amp; Controls
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.96rem; margin-top: 0.4rem;">
+          Jump straight into every authenticated workflow across the platform.
+        </p>
+      </div>
+
+      <div class="grid-3" style="gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));">
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <span class="badge badge-green" style="font-size: 0.7rem;">ROUTINES &amp; ADHERENCE</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0.4rem 0; color: #FFFFFF;">Saved Routines &amp; 7-Day Calendar</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+              AM/PM selection notes, one-click routine usage logging with duplicate prevention, and a local 7-day adherence calendar.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/recommendations.html#savedRoutinesSection" class="btn btn-secondary btn-sm">Saved Routines &rarr;</a>
+            <a href="/dashboard.html#adherence-calendar-section" class="btn btn-secondary btn-sm">Calendar &rarr;</a>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <span class="badge badge-blue" style="font-size: 0.7rem;">CATALOG INTELLIGENCE</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0.4rem 0; color: #FFFFFF;">Safe Alternatives &amp; Product Compare</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+              Inspect INR formulations in an accessible modal, find safe same-category swaps for your saved routines, and compare 2&ndash;3 products side by side.
+            </p>
+          </div>
+          <div>
+            <a href="/products.html" class="btn btn-secondary btn-sm">Open Catalog &rarr;</a>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <span class="badge badge-orange" style="font-size: 0.7rem;">CV &amp; GUIDED FLOW</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0.4rem 0; color: #FFFFFF;">Photo-First Analysis &amp; Diagnostics</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+              New users analyze a facial photo first with LOW / MEDIUM / HIGH quality labels, then jump straight to personalized routines and C<sub>score</sub> / &Phi;<sub>c</sub> diagnostics.
+            </p>
+          </div>
+          <div>
+            <a href="/dashboard.html#facial-skin-analysis" class="btn btn-secondary btn-sm">Facial Analysis &rarr;</a>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <span class="badge badge-blue" style="font-size: 0.7rem;">CONTEXT &amp; PRIVACY</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0.4rem 0; color: #FFFFFF;">Optional GPS Weather &amp; AQI</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+              Browser location is requested only on explicit click, rounded to ~1 km for Open-Meteo weather, UV, and US AQI, and never saved precisely.
+            </p>
+          </div>
+          <div>
+            <a href="/dashboard.html" class="btn btn-secondary btn-sm">View Environment &rarr;</a>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <span class="badge badge-green" style="font-size: 0.7rem;">USER DATA CONTROL</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0.4rem 0; color: #FFFFFF;">Photo &amp; Account Deletion</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+              Delete your own uploaded facial photo while keeping longitudinal metrics intact, or permanently delete your account with email/password verification.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/profile.html#delete-account-card" class="btn btn-secondary btn-sm">Account Controls &rarr;</a>
+            <a href="/profile.html" class="btn btn-secondary btn-sm">INR Budget &rarr;</a>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <span class="badge badge-orange" style="font-size: 0.7rem;">SAFETY &amp; AUTH</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0.4rem 0; color: #FFFFFF;">Allergen Blacklist &amp; Multi-Auth</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+              Manage hard-blocked ingredients with Email OTP, Google OAuth, and password sign-in &mdash; backed by 112 test functions (123 collected pytest cases).
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/restrictions.html" class="btn btn-secondary btn-sm">Blacklist &rarr;</a>
+            <a href="/login.html" class="btn btn-secondary btn-sm">Sign In &rarr;</a>
+          </div>
         </div>
       </div>
     </section>

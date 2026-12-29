@@ -1,7 +1,7 @@
 import logging
 from decimal import Decimal
-from sqlalchemy.orm import Session
-from app.db import engine, SessionLocal, Base
+from sqlalchemy.orm import Session, sessionmaker
+from app.db import engine, SessionLocal, Base, ensure_auth_schema
 from app.models import (
     User, UserProfile, SkinProfile, ProductCategory, Product, Ingredient,
     ProductIngredient, SkinAnalysis, SkinFeature, EnvironmentContext, Routine, Recommendation
@@ -10,10 +10,21 @@ from app.auth import hash_password
 
 logger = logging.getLogger("derma.seed")
 
-def seed_database():
-    """Initializes tables and seeds full skincare catalog, ingredients, and demo user."""
-    Base.metadata.create_all(bind=engine)
-    db: Session = SessionLocal()
+
+def seed_database(target_engine=None, session_factory=None):
+    """Initializes tables and seeds full skincare catalog, ingredients, and demo user idempotently."""
+    active_engine = target_engine or engine
+    ensure_auth_schema(active_engine)
+    active_session_factory = (
+        session_factory
+        if session_factory is not None
+        else (
+            SessionLocal
+            if target_engine is None
+            else sessionmaker(autocommit=False, autoflush=False, bind=active_engine)
+        )
+    )
+    db: Session = active_session_factory()
 
     try:
         # 1. Product Categories
@@ -72,7 +83,54 @@ def seed_database():
                 db.flush()
             ing_map[i_data["inci_name"]] = ing
 
-        # 3. Verify / Link Products to Ingredients
+        # 3. Seed Curated Skincare Product Catalog (idempotent by name + brand)
+        products_data = [
+            {"name": "CeraVe Hydrating Cleanser", "brand": "CeraVe", "category": "Cleanser", "skin_type_suitability": "all", "price": 550, "description": "Hydrating gentle facial cleanser"},
+            {"name": "CeraVe Foaming Facial Cleanser", "brand": "CeraVe", "category": "Cleanser", "skin_type_suitability": "oily,combination,normal", "price": 550, "description": "Foaming cleanser with niacinamide and ceramides"},
+            {"name": "CeraVe PM Facial Moisturizing Lotion", "brand": "CeraVe", "category": "Moisturizer", "skin_type_suitability": "all", "price": 650, "description": "Lightweight night facial moisturizing lotion with ceramides and niacinamide"},
+            {"name": "CeraVe AM Facial Moisturizing Lotion SPF 30", "brand": "CeraVe", "category": "Sunscreen", "skin_type_suitability": "all", "price": 650, "description": "Daily moisturizing lotion with broad spectrum SPF 30"},
+            {"name": "Cetaphil Gentle Skin Cleanser", "brand": "Cetaphil", "category": "Cleanser", "skin_type_suitability": "dry,sensitive,normal", "price": 420, "description": "Creamy hydrating cleanser for sensitive skin"},
+            {"name": "La Roche-Posay Toleriane Hydrating Gentle Cleanser", "brand": "La Roche-Posay", "category": "Cleanser", "skin_type_suitability": "dry,sensitive,normal", "price": 850, "description": "Gentle daily face wash for normal to dry sensitive skin"},
+            {"name": "La Roche-Posay Toleriane Double Repair Moisturizer", "brand": "La Roche-Posay", "category": "Moisturizer", "skin_type_suitability": "all", "price": 950, "description": "Barrier recovery moisturizer with prebiotic thermal water"},
+            {"name": "La Roche-Posay Anthelios Ultra Light Fluid SPF 60", "brand": "La Roche-Posay", "category": "Sunscreen", "skin_type_suitability": "all", "price": 1100, "description": "Advanced broad-spectrum mineral and chemical sunscreen fluid"},
+            {"name": "Neutrogena Hydro Boost Water Gel", "brand": "Neutrogena", "category": "Moisturizer", "skin_type_suitability": "all", "price": 720, "description": "Oil-free hyaluronic acid water gel moisturizer"},
+            {"name": "Neutrogena Hydro Boost Hyaluronic Acid Serum", "brand": "Neutrogena", "category": "Serum", "skin_type_suitability": "all", "price": 850, "description": "Concentrated hyaluronic acid hydrating serum"},
+            {"name": "Neutrogena Hydro Boost Cleanser Water Gel", "brand": "Neutrogena", "category": "Cleanser", "skin_type_suitability": "all", "price": 480, "description": "Lightweight hydrating gel cleanser activated with water"},
+            {"name": "COSRX Low pH Good Morning Gel Cleanser", "brand": "COSRX", "category": "Cleanser", "skin_type_suitability": "oily,combination,acne-prone", "price": 600, "description": "Mild acidic gel cleanser with tea tree and betaine salicylate"},
+            {"name": "COSRX Advanced Snail 96 Mucin Power Essence", "brand": "COSRX", "category": "Serum", "skin_type_suitability": "all", "price": 950, "description": "Lightweight essence with 96% snail secretion filtrate"},
+            {"name": "Beauty of Joseon Green Plum Refreshing Cleanser", "brand": "Beauty of Joseon", "category": "Cleanser", "skin_type_suitability": "all", "price": 750, "description": "Low pH hypoallergenic cleansing gel with green plum fruit water"},
+            {"name": "Beauty of Joseon Relief Sun SPF50+ PA++++", "brand": "Beauty of Joseon", "category": "Sunscreen", "skin_type_suitability": "all", "price": 890, "description": "Organic chemical sunscreen formulated with rice extract"},
+            {"name": "Minimalist Niacinamide 10% + Zinc", "brand": "Minimalist", "category": "Serum", "skin_type_suitability": "oily,combination,acne-prone", "price": 599, "description": "Active serum with 10% pure Niacinamide and Zinc PCA"},
+            {"name": "Minimalist Salicylic Acid 2% Serum", "brand": "Minimalist", "category": "Serum", "skin_type_suitability": "oily,combination,acne-prone", "price": 549, "description": "Exfoliating BHA serum with 2% Salicylic Acid"},
+            {"name": "Minimalist Hyaluronic Acid 2% Serum", "brand": "Minimalist", "category": "Serum", "skin_type_suitability": "all", "price": 599, "description": "Multi-molecular hyaluronic acid hydrating serum"},
+            {"name": "Plum Green Tea Pore Cleansing Face Wash", "brand": "Plum", "category": "Cleanser", "skin_type_suitability": "oily,combination,acne-prone", "price": 345, "description": "Soap-free foaming cleanser with green tea extract and glycolic acid"},
+            {"name": "Dot & Key Barrier Repair Moisturizer", "brand": "Dot & Key", "category": "Moisturizer", "skin_type_suitability": "dry,sensitive,normal", "price": 495, "description": "Ceramide and ectoin barrier repair face moisturizer"},
+        ]
+
+        prod_map = {}
+        for p_data in products_data:
+            prod = (
+                db.query(Product)
+                .filter(Product.name == p_data["name"], Product.brand == p_data["brand"])
+                .first()
+            )
+            if not prod:
+                prod = Product(
+                    name=p_data["name"],
+                    brand=p_data["brand"],
+                    category_id=cat_map[p_data["category"]].id,
+                    skin_type_suitability=p_data["skin_type_suitability"],
+                    price=Decimal(str(p_data["price"])),
+                    description=p_data["description"],
+                    usage_instructions=p_data.get("usage_instructions"),
+                    image_url=p_data.get("image_url"),
+                    is_active=True,
+                )
+                db.add(prod)
+                db.flush()
+            prod_map[prod.name] = prod
+
+        # 4. Link Products to Ingredients (idempotent by composite key)
         product_mappings = {
             "CeraVe Hydrating Cleanser": ["Ceramide NP", "Sodium Hyaluronate", "Glycerin"],
             "CeraVe Foaming Facial Cleanser": ["Ceramide NP", "Niacinamide", "Sodium Hyaluronate"],
@@ -87,7 +145,7 @@ def seed_database():
             "Neutrogena Hydro Boost Cleanser Water Gel": ["Sodium Hyaluronate", "Glycerin"],
             "COSRX Low pH Good Morning Gel Cleanser": ["Betaine Salicylate", "Camellia Sinensis Leaf Extract"],
             "COSRX Advanced Snail 96 Mucin Power Essence": ["Snail Secretion Filtrate", "Sodium Hyaluronate", "Panthenol"],
-            "Beauty of Joseon Green Plum Refreshing Cleanser": ["Glycerin", "Rice Bran Extract" if "Rice Bran Extract" in ing_map else "Glycerin"],
+            "Beauty of Joseon Green Plum Refreshing Cleanser": ["Glycerin"],
             "Beauty of Joseon Relief Sun SPF50+ PA++++": ["Oryza Sativa (Rice) Bran Extract", "Niacinamide", "Glycerin"],
             "Minimalist Niacinamide 10% + Zinc": ["Niacinamide", "Zinc PCA"],
             "Minimalist Salicylic Acid 2% Serum": ["Salicylic Acid", "Glycerin"],
@@ -97,7 +155,7 @@ def seed_database():
         }
 
         for prod_name, ings in product_mappings.items():
-            prod = db.query(Product).filter(Product.name == prod_name).first()
+            prod = prod_map.get(prod_name) or db.query(Product).filter(Product.name == prod_name).first()
             if prod:
                 for ing_name in set(ings):
                     if ing_name in ing_map:
@@ -114,7 +172,7 @@ def seed_database():
                             )
                             db.add(link)
 
-        # 4. Ready-to-Demo User Account
+        # 5. Ready-to-Demo User Account
         demo_email = "demo@derma.com"
         demo_user = db.query(User).filter(User.email == demo_email).first()
         if not demo_user:
@@ -122,6 +180,11 @@ def seed_database():
                 email=demo_email,
                 password_hash=hash_password("demo123"),
                 full_name="Alex Rivera (FYP Review Demo)",
+                first_name="Alex",
+                last_name="Rivera",
+                email_verified=True,
+                terms_accepted=True,
+                auth_provider="local",
                 role="ROLE_USER",
                 is_active=True
             )
@@ -166,7 +229,7 @@ def seed_database():
                 SkinFeature(skin_analysis_id=analysis.id, feature_name="hydration", feature_value=Decimal("0.4200"), confidence=Decimal("0.9000")),
                 SkinFeature(skin_analysis_id=analysis.id, feature_name="oiliness", feature_value=Decimal("0.7800"), confidence=Decimal("0.9400")),
                 SkinFeature(skin_analysis_id=analysis.id, feature_name="redness", feature_value=Decimal("0.3500"), confidence=Decimal("0.8800")),
-                SkinFeature(skin_analysis_id=analysis.id, feature_name="pores", feature_value=Decimal("0.6500"), confidence=Decimal("0.9200")),
+                SkinFeature(skin_analysis_id=analysis.id, feature_name="texture", feature_value=Decimal("0.6500"), confidence=Decimal("0.9200")),
             ]
             db.add_all(features)
 
@@ -179,6 +242,38 @@ def seed_database():
                 weather_condition="Partly Cloudy"
             )
             db.add(env)
+        else:
+            # Align previously seeded demo baseline feature name "pores" -> "texture"
+            # to match live CV output (app/ai.py) without touching any other user data.
+            demo_baseline = (
+                db.query(SkinAnalysis)
+                .filter(
+                    SkinAnalysis.user_id == demo_user.id,
+                    SkinAnalysis.image_file_path == "uploads/demo_baseline.jpg",
+                    SkinAnalysis.notes == "Initial baseline dermatological CV assessment",
+                )
+                .first()
+            )
+            if demo_baseline:
+                has_texture = (
+                    db.query(SkinFeature)
+                    .filter(
+                        SkinFeature.skin_analysis_id == demo_baseline.id,
+                        SkinFeature.feature_name == "texture",
+                    )
+                    .first()
+                )
+                if not has_texture:
+                    pores_feat = (
+                        db.query(SkinFeature)
+                        .filter(
+                            SkinFeature.skin_analysis_id == demo_baseline.id,
+                            SkinFeature.feature_name == "pores",
+                        )
+                        .first()
+                    )
+                    if pores_feat:
+                        pores_feat.feature_name = "texture"
 
         db.commit()
         logger.info("Database seeding completed successfully.")

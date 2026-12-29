@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import datetime, timezone
 import cv2
@@ -5,9 +6,44 @@ import numpy as np
 
 MODEL_VERSION = "v1.0.0-classical-cv"
 
+# Aligned with existing 0–100 scale of adaptive_engine reliability thresholds (0.50 / 0.75)
+QUALITY_HIGH_THRESHOLD = 75.0
+QUALITY_MEDIUM_THRESHOLD = 50.0
+
+
+def get_image_quality_label(score: float) -> str:
+    """Map a 0–100 image quality score to LOW, MEDIUM, or HIGH using existing thresholds."""
+    try:
+        numeric = float(score)
+    except (TypeError, ValueError):
+        return "LOW"
+    if not math.isfinite(numeric):
+        return "LOW"
+    if numeric >= QUALITY_HIGH_THRESHOLD:
+        return "HIGH"
+    if numeric >= QUALITY_MEDIUM_THRESHOLD:
+        return "MEDIUM"
+    return "LOW"
+
+def _load_face_cascade() -> cv2.CascadeClassifier:
+    """Load OpenCV's frontal face Haar Cascade safely even from Unicode paths on Windows."""
+    cascade_path = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+    classifier = cv2.CascadeClassifier()
+    if os.path.exists(cascade_path):
+        with open(cascade_path, "r", encoding="utf-8") as fh:
+            xml_content = fh.read()
+        fs = cv2.FileStorage(xml_content, cv2.FILE_STORAGE_READ | cv2.FILE_STORAGE_MEMORY)
+        try:
+            classifier.read(fs.getFirstTopLevelNode())
+        finally:
+            fs.release()
+    if classifier.empty():
+        classifier = cv2.CascadeClassifier(cascade_path)
+    return classifier
+
+
 # Load pre-trained Haar Cascade face detector from OpenCV
-cascade_path = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
-face_cascade = cv2.CascadeClassifier(cascade_path)
+face_cascade = _load_face_cascade()
 
 
 def check_image_quality(image_bytes: bytes) -> dict:
@@ -80,6 +116,7 @@ def analyze_skin_features(image_bytes: bytes) -> dict:
         return {
             "success": False,
             "image_quality_score": quality["brightness_score"],
+            "image_quality_label": "LOW",
             "skin_type": "unknown",
             "features": [],
             "detected_concerns": [],
@@ -152,6 +189,7 @@ def analyze_skin_features(image_bytes: bytes) -> dict:
     return {
         "success": True,
         "image_quality_score": overall_quality,
+        "image_quality_label": get_image_quality_label(overall_quality),
         "skin_type": skin_type,
         "features": features,
         "detected_concerns": concerns,

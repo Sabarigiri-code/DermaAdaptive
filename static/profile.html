@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profile & Preferences — DermaAdaptive</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -90,11 +91,11 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="budget-level">Budget Preference</label>
+            <label class="form-label" for="budget-level">Budget Preference (INR)</label>
             <select id="budget-level" class="form-select">
-              <option value="LOW">Low (&lt; $20 per product)</option>
-              <option value="MEDIUM">Medium ($12 - $45 per product)</option>
-              <option value="HIGH">High ($35+ premium formulation)</option>
+              <option value="LOW">Low (&le; ₹600 per product)</option>
+              <option value="MEDIUM">Medium (&le; ₹1,200 per product)</option>
+              <option value="HIGH">High (All prices / flexible, including ₹1,200+)</option>
             </select>
           </div>
 
@@ -108,6 +109,37 @@
           </button>
         </form>
       </div>
+    </div>
+
+    <!-- Account Deletion (Danger Zone) -->
+    <div class="glass-card" id="delete-account-card" style="margin-top: 2rem; border-color: rgba(239, 68, 68, 0.35);">
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.45rem; color: #FCA5A5;">&#9888;&#65039; Delete Account</h3>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.5;">
+        Permanently delete your account, skin profile, facial analyses, uploaded photos, saved routines, usage logs, feedback, and ingredient restrictions. Shared product catalogue data is preserved and cannot be affected by deleting your account. This action cannot be undone.
+      </p>
+
+      <div id="delete-account-alert"></div>
+
+      <form id="delete-account-form" style="max-width: 520px;">
+        <div class="form-group">
+          <label class="form-label" for="delete-confirm-email">Confirm Your Account Email</label>
+          <input type="email" id="delete-confirm-email" class="form-input" placeholder="Enter your signed-in email" autocomplete="off" required>
+        </div>
+
+        <div class="form-group" id="delete-password-group">
+          <label class="form-label" for="delete-current-password">Current Password (Identity Verification)</label>
+          <input type="password" id="delete-current-password" class="form-input" placeholder="Enter your current password" autocomplete="current-password">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="delete-confirm-text">Type <strong>DELETE</strong> to confirm</label>
+          <input type="text" id="delete-confirm-text" class="form-input" placeholder="DELETE" autocomplete="off" required>
+        </div>
+
+        <button type="submit" id="delete-account-btn" class="btn btn-danger" style="margin-top: 0.35rem;">
+          Permanently Delete My Account
+        </button>
+      </form>
     </div>
   </main>
 
@@ -152,6 +184,9 @@
           primaryConcerns: document.getElementById('primary-concerns').value.trim()
         };
         await api.put('/api/skin-profile', payload);
+        if (typeof window.updateProfileCardSnapshot === 'function') {
+          window.updateProfileCardSnapshot({ skinType: payload.selfReportedSkinType });
+        }
         showAlert('skin-alert', 'Skin profile updated successfully!', 'success');
       } catch (err) {
         showAlert('skin-alert', err.message || 'Failed to update skin profile.');
@@ -176,6 +211,9 @@
           locationCity: document.getElementById('location-city').value.trim()
         };
         await api.put('/api/profile', payload);
+        if (typeof window.updateProfileCardSnapshot === 'function') {
+          window.updateProfileCardSnapshot({ budgetLevel: payload.budgetLevel });
+        }
         showAlert('pref-alert', 'Preferences saved successfully!', 'success');
       } catch (err) {
         showAlert('pref-alert', err.message || 'Failed to save preferences.');
@@ -185,6 +223,61 @@
       }
     });
 
+    function configureDeleteAccountVerification() {
+      const user = api.getUser();
+      const provider = String((user && (user.auth_provider || user.authProvider)) || 'local').toLowerCase();
+      const pwdGroup = document.getElementById('delete-password-group');
+      const pwdInput = document.getElementById('delete-current-password');
+      if (pwdGroup && pwdInput) {
+        if (provider === 'local') {
+          pwdGroup.style.display = 'block';
+          pwdInput.required = true;
+        } else {
+          pwdGroup.style.display = 'none';
+          pwdInput.required = false;
+          pwdInput.value = '';
+        }
+      }
+    }
+
+    document.getElementById('delete-account-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('delete-account-btn');
+      const confirmEmail = document.getElementById('delete-confirm-email').value.trim();
+      const currentPassword = document.getElementById('delete-current-password').value;
+      const confirmationText = document.getElementById('delete-confirm-text').value.trim();
+      showAlert('delete-account-alert', '');
+
+      if (confirmationText !== 'DELETE') {
+        showAlert('delete-account-alert', 'Please type DELETE exactly to confirm account deletion.');
+        return;
+      }
+
+      const confirmed = window.confirm(
+        'Are you sure you want to permanently delete your DermaAdaptive account and all personal data?\n\nThis cannot be undone.'
+      );
+      if (!confirmed) return;
+
+      btn.disabled = true;
+      btn.innerText = 'Deleting Account...';
+
+      try {
+        const res = await api.delete('/api/auth/account', {
+          confirmationText,
+          confirmEmail,
+          currentPassword: currentPassword || null,
+        });
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login.html?account_deleted=1';
+      } catch (err) {
+        showAlert('delete-account-alert', err.message || 'Failed to delete account.');
+        btn.disabled = false;
+        btn.innerText = 'Permanently Delete My Account';
+      }
+    });
+
+    configureDeleteAccountVerification();
     loadProfiles();
   </script>
 </body>

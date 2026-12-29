@@ -10,6 +10,21 @@ def _utcnow():
     return datetime.now(timezone.utc)
 
 
+def as_utc(dt):
+    """Ensure SQLite naive datetimes are treated as UTC-aware datetimes."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def utc_iso(dt):
+    """Serialize a datetime as a timezone-aware UTC ISO-8601 string."""
+    utc_dt = as_utc(dt)
+    return utc_dt.isoformat() if utc_dt is not None else ""
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -17,6 +32,17 @@ class User(Base):
     email = Column(String(150), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     full_name = Column(String(100), nullable=False)
+    first_name = Column(String(60), nullable=True)
+    last_name = Column(String(60), nullable=True)
+    country_code = Column(String(10), nullable=True)
+    mobile_number = Column(String(30), nullable=True)
+    email_verified = Column(Boolean, nullable=False, default=False)
+    email_updates_opt_in = Column(Boolean, nullable=False, default=False)
+    terms_accepted = Column(Boolean, nullable=False, default=False)
+    terms_accepted_at = Column(DateTime, nullable=True)
+    auth_provider = Column(String(30), nullable=False, default="local")
+    google_sub = Column(String(128), unique=True, nullable=True, index=True)
+    avatar_url = Column(String(500), nullable=True)
     role = Column(String(30), nullable=False, default="ROLE_USER")
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=_utcnow)
@@ -288,3 +314,22 @@ class ProgressRecord(Base):
     user = relationship("User", back_populates="progress_records")
     previous_analysis = relationship("SkinAnalysis", foreign_keys=[previous_analysis_id])
     current_analysis = relationship("SkinAnalysis", foreign_keys=[current_analysis_id])
+
+
+class EmailOTP(Base):
+    """Stores hashed one-time passcodes for email verification and passwordless login."""
+    __tablename__ = "email_otps"
+
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
+    email = Column(String(150), nullable=False, index=True)
+    purpose = Column(String(30), nullable=False, index=True)  # register | email_auth
+    otp_hash = Column(String(160), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    resend_available_at = Column(DateTime, nullable=False)
+    attempts = Column(Integer, nullable=False, default=0)
+    max_attempts = Column(Integer, nullable=False, default=5)
+    is_used = Column(Boolean, nullable=False, default=False)
+    verified_at = Column(DateTime, nullable=True)
+    verification_token_hash = Column(String(160), nullable=True)
+    ip_address = Column(String(64), nullable=True)
+    created_at = Column(DateTime, default=_utcnow)

@@ -1,0 +1,96 @@
+{
+  "fixed_blend_alpha": 0.6,
+  "scenarios": [
+    {
+      "scenario": "S1",
+      "condition": "Strong, consistent",
+      "R": 0.985,
+      "state": "STRONG_ADAPTATION",
+      "A_R": 1.0,
+      "proposed_Delta": 40.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 40.0,
+      "Fixed_60pct": 24.0,
+      "Continuous_R": 39.4,
+      "RELCAS_Gated": 40.0
+    },
+    {
+      "scenario": "S2",
+      "condition": "Incomplete history",
+      "R": 0.57,
+      "state": "MODERATE_ADAPTATION",
+      "A_R": 0.5,
+      "proposed_Delta": 15.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 15.0,
+      "Fixed_60pct": 9.0,
+      "Continuous_R": 8.55,
+      "RELCAS_Gated": 7.5
+    },
+    {
+      "scenario": "S3",
+      "condition": "Missing environment",
+      "R": 0.6265,
+      "state": "MODERATE_ADAPTATION",
+      "A_R": 0.5,
+      "proposed_Delta": 25.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 25.0,
+      "Fixed_60pct": 15.0,
+      "Continuous_R": 15.66,
+      "RELCAS_Gated": 12.5
+    },
+    {
+      "scenario": "S4",
+      "condition": "Sparse usage/feedback",
+      "R": 0.3725,
+      "state": "CONSERVATIVE_ADAPTATION",
+      "A_R": 0.2,
+      "proposed_Delta": 15.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 15.0,
+      "Fixed_60pct": 9.0,
+      "Continuous_R": 5.59,
+      "RELCAS_Gated": 3.0
+    },
+    {
+      "scenario": "S5",
+      "condition": "Contradictory evidence",
+      "R": 0.6149,
+      "state": "MODERATE_ADAPTATION",
+      "A_R": 0.5,
+      "proposed_Delta": 40.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 40.0,
+      "Fixed_60pct": 24.0,
+      "Continuous_R": 24.6,
+      "RELCAS_Gated": 20.0
+    },
+    {
+      "scenario": "S6",
+      "condition": "Very low evidence",
+      "R": 0.105,
+      "state": "RETAIN_PREVIOUS",
+      "A_R": 0.0,
+      "proposed_Delta": 20.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 20.0,
+      "Fixed_60pct": 12.0,
+      "Continuous_R": 2.1,
+      "RELCAS_Gated": 0.0
+    },
+    {
+      "scenario": "S7",
+      "condition": "Strong (lower uniform)",
+      "R": 0.9,
+      "state": "STRONG_ADAPTATION",
+      "A_R": 1.0,
+      "proposed_Delta": 30.0,
+      "Static_0pct": 0.0,
+      "Ungated_100pct": 30.0,
+      "Fixed_60pct": 18.0,
+      "Continuous_R": 27.0,
+      "RELCAS_Gated": 30.0
+    }
+  ]
+}

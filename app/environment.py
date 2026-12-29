@@ -1,8 +1,9 @@
+import math
 from decimal import Decimal
 from typing import Dict, Any, List, Optional
 import httpx
 from sqlalchemy.orm import Session
-from app.models import User, UserProfile, EnvironmentContext
+from app.models import User, UserProfile, EnvironmentContext, utc_iso
 
 CITY_COORDINATES: Dict[str, tuple] = {
     "chennai": (13.0827, 80.2707),
@@ -128,9 +129,54 @@ def record_current_environment(
         "uv_index": float(context_rec.uv_index) if context_rec.uv_index is not None else None,
         "air_quality_index": context_rec.air_quality_index,
         "weather_condition": context_rec.weather_condition,
-        "recorded_at": context_rec.recorded_at.isoformat() if context_rec.recorded_at else None,
+        "recorded_at": utc_iso(context_rec.recorded_at) or None,
         "is_live": env_data["available"],
         "source": env_data.get("source", "Open-Meteo")
+    }
+
+
+def record_environment_for_approximate_location(
+    db: Session,
+    user: User,
+    latitude: float,
+    longitude: float,
+) -> Dict[str, Any]:
+    """
+    Fetches live Open-Meteo readings using approximate coordinates (rounded to 2 decimals, ~1 km).
+    Does NOT store or log precise GPS coordinates on the user profile or environment record.
+    """
+    if not (math.isfinite(latitude) and math.isfinite(longitude)):
+        raise ValueError("Coordinates must be finite numbers.")
+    if not (-90.0 <= latitude <= 90.0 and -180.0 <= longitude <= 180.0):
+        raise ValueError("Coordinates are out of valid geographic bounds.")
+
+    approx_lat = round(float(latitude), 2)
+    approx_lng = round(float(longitude), 2)
+    env_data = fetch_live_environment_data(approx_lat, approx_lng)
+
+    context_rec = EnvironmentContext(
+        user_id=user.id,
+        temperature=Decimal(str(env_data["temperature"])) if env_data["temperature"] is not None else None,
+        humidity=Decimal(str(env_data["humidity"])) if env_data["humidity"] is not None else None,
+        uv_index=Decimal(str(env_data["uv_index"])) if env_data["uv_index"] is not None else None,
+        air_quality_index=env_data["air_quality_index"],
+        weather_condition=env_data["weather_condition"],
+    )
+    db.add(context_rec)
+    db.commit()
+    db.refresh(context_rec)
+
+    return {
+        "id": context_rec.id,
+        "location": "Approximate browser location",
+        "temperature": float(context_rec.temperature) if context_rec.temperature is not None else None,
+        "humidity": float(context_rec.humidity) if context_rec.humidity is not None else None,
+        "uv_index": float(context_rec.uv_index) if context_rec.uv_index is not None else None,
+        "air_quality_index": context_rec.air_quality_index,
+        "weather_condition": context_rec.weather_condition,
+        "recorded_at": utc_iso(context_rec.recorded_at) or None,
+        "is_live": env_data["available"],
+        "source": env_data.get("source", "Open-Meteo"),
     }
 
 
@@ -151,7 +197,7 @@ def get_user_environment_history(db: Session, user_id: int) -> List[Dict[str, An
             "uv_index": float(r.uv_index) if r.uv_index is not None else None,
             "air_quality_index": r.air_quality_index,
             "weather_condition": r.weather_condition,
-            "recorded_at": r.recorded_at.isoformat() if r.recorded_at else None
+            "recorded_at": utc_iso(r.recorded_at) or None
         }
         for r in records
     ]

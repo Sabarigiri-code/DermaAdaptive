@@ -11,12 +11,13 @@ adaptation, enforcing conservative boundaries or retaining previous reliable reg
 """
 
 import json
+import math
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from typing import Dict, Any, List, Optional, Tuple
 from sqlalchemy.orm import Session
-
 from app.models import (
+    as_utc,
     User,
     UserProfile,
     SkinProfile,
@@ -50,6 +51,7 @@ from app.recommendation import (
     SCORE_LOW_IRRITANCY,
     PENALTY_HIGH_COMEDOGENIC,
     SCORE_BUDGET_MATCH,
+    matches_budget,
     _build_product_dto,
     _build_routine_group,
 )
@@ -72,11 +74,29 @@ MINIMUM_RELIABILITY_THRESHOLD = 0.30   # Conservative adaptation only (< 0.30 ->
 
 # Consistency Penalty Factor (Applied when CV evidence and user feedback conflict)
 INCONSISTENCY_PENALTY = 0.70
+MAX_CONTRADICTION_PENALTY = 0.30  # Max penalty delta (Phi_c ranges in [0.70, 1.00])
 
 
 # ==============================================================================
 # 1. EVIDENCE EXTRACTION & NORMALIZATION
 # ==============================================================================
+def _is_finite(val: Any) -> bool:
+    """Returns True if val can be converted to a finite float."""
+    if val is None or isinstance(val, bool):
+        return False
+    try:
+        return math.isfinite(float(val))
+    except (TypeError, ValueError):
+        return False
+
+
+def _clamp01(val: Any, default: float = 0.0) -> float:
+    """Clamps a numeric value into [0.0, 1.0], returning default if invalid/NaN/Inf."""
+    if not _is_finite(val):
+        return default
+    return min(max(float(val), 0.0), 1.0)
+
+
 def extract_evidence_components(
     db: Session,
     user: User,
@@ -92,12 +112,16 @@ def extract_evidence_components(
     # 1. Current State Evidence (E_current)
     # ---------------------------------------------------------
     if current_analysis:
-        quality_score = float(current_analysis.quality_score or 0.0)
-        norm_quality = min(max(quality_score / 100.0, 0.0), 1.0)
+        raw_quality = float(current_analysis.quality_score) if _is_finite(current_analysis.quality_score) else 0.0
+        norm_quality = _clamp01(raw_quality / 100.0, default=0.0)
 
-        feature_confs = [float(f.confidence) for f in current_analysis.features if f.confidence is not None]
+        feature_confs = [
+            _clamp01(f.confidence)
+            for f in (current_analysis.features or [])
+            if _is_finite(f.confidence)
+        ]
         mean_conf = sum(feature_confs) / len(feature_confs) if feature_confs else 0.35
-        e_current = round(0.5 * norm_quality + 0.5 * mean_conf, 4)
+        e_current = round(_clamp01(0.5 * norm_quality + 0.5 * mean_conf, default=0.35), 4)
     else:
         # User only has self-reported questionnaire profile
         e_current = 0.35
@@ -125,10 +149,12 @@ def extract_evidence_components(
     # ---------------------------------------------------------
     # 3. Environmental Context Evidence (E_env)
     # ---------------------------------------------------------
-    # Must use REAL stored environment context. No fabrication.
-    if env_context and env_context.temperature is not None and env_context.humidity is not None:
-        has_uv = env_context.uv_index is not None
-        has_aqi = env_context.air_quality_index is not None
+    # Must use REAL stored, physically valid environment context. No fabrication.
+    temp_ok = env_context is not None and _is_finite(env_context.temperature) and (-60.0 <= float(env_context.temperature) <= 65.0)
+    humid_ok = env_context is not None and _is_finite(env_context.humidity) and (0.0 <= float(env_context.humidity) <= 100.0)
+    if temp_ok and humid_ok:
+        has_uv = _is_finite(env_context.uv_index) and (0.0 <= float(env_context.uv_index) <= 20.0)
+        has_aqi = _is_finite(env_context.air_quality_index) and (0.0 <= float(env_context.air_quality_index) <= 1000.0)
         if has_uv and has_aqi:
             e_env = 1.00
         elif has_uv or has_aqi:
@@ -136,12 +162,13 @@ def extract_evidence_components(
         else:
             e_env = 0.70
     else:
-        e_env = 0.00  # Completely missing environment context
+        e_env = 0.00  # Missing or invalid environment context
 
     # ---------------------------------------------------------
     # 4. Usage / Adherence Evidence (E_usage)
     # ---------------------------------------------------------
-    cutoff_date = datetime.now(timezone.utc) - timedelta(days=recent_days)
+    valid_days = max(1, int(recent_days)) if _is_finite(recent_days) else 30
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=valid_days)
     usage_logs = (
         db.query(UsageLog)
         .filter(UsageLog.user_id == user.id, UsageLog.created_at >= cutoff_date)
@@ -180,12 +207,12 @@ def extract_evidence_components(
         e_feedback = 0.00
 
     # ---------------------------------------------------------
-    # Consistency Check (Detecting Contradictory Evidence)
+    # Consistency Check (Quantitative Contradiction Detection)
     # ---------------------------------------------------------
     is_contradictory = False
+    contradiction_score = 0.0  # Normalized contradiction in [0.0, 1.0]
+
     if analysis_count >= 2 and fb_count >= 1:
-        # Check if latest delta indicates strong decline but user reports 5-star perfection,
-        # or image indicates significant improvement but user experienced breakouts.
         recent_prog = (
             db.query(ProgressRecord)
             .filter(ProgressRecord.user_id == user.id)
@@ -200,12 +227,20 @@ def extract_evidence_components(
             .all()
         )
         recent_breakout = any(f.caused_breakout for f in latest_feedbacks)
+        
+        # Case A: Objective improvement vs Subjective adverse event (breakout)
         if recent_prog and recent_prog.overall_progress_status == "improved" and recent_breakout:
+            breakout_count = sum(1 for f in latest_feedbacks if f.caused_breakout)
+            contradiction_score = round(min(1.0, breakout_count / len(latest_feedbacks)), 4)
             is_contradictory = True
+        # Case B: Objective decline/needs_adjustment vs Subjective high satisfaction
         elif recent_prog and recent_prog.overall_progress_status == "needs_adjustment" and latest_feedbacks:
             avg_rating = sum(f.rating for f in latest_feedbacks) / len(latest_feedbacks)
-            if avg_rating >= 4.8:
-                is_contradictory = True
+            if avg_rating > 3.0:
+                # Continuous mapping: 3.0 -> 0.0 contradiction, >= 4.8 -> 1.0 contradiction
+                contradiction_score = round(min(1.0, max(0.0, (avg_rating - 3.0) / (4.8 - 3.0))), 4)
+                if avg_rating >= 4.8 or contradiction_score >= 0.8:
+                    is_contradictory = True
 
     evidence_dict = {
         "current_evidence": e_current,
@@ -221,6 +256,7 @@ def extract_evidence_components(
         "feedback_count": fb_count,
         "has_real_environment": e_env > 0.0,
         "is_contradictory": is_contradictory,
+        "contradiction_score": contradiction_score,
     }
 
     return evidence_dict, meta, is_contradictory
@@ -229,27 +265,44 @@ def extract_evidence_components(
 # ==============================================================================
 # 2. EVIDENCE RELIABILITY CALCULATION
 # ==============================================================================
+def compute_consistency_factor(contradiction_score_or_flag: Any) -> float:
+    """
+    Computes quantitative consistency factor Phi_c in [0.70, 1.00].
+    Phi_c = 1.00 - MAX_CONTRADICTION_PENALTY * C_score
+    - If C_score == 0.0 (fully consistent): Phi_c = 1.00
+    - If C_score == 1.0 (material contradiction): Phi_c = 0.70
+    - If C_score in (0.0, 1.0): smoothly scales between 0.70 and 1.00
+    """
+    if isinstance(contradiction_score_or_flag, bool):
+        c_val = 1.0 if contradiction_score_or_flag else 0.0
+    elif isinstance(contradiction_score_or_flag, (int, float)):
+        c_val = min(max(float(contradiction_score_or_flag), 0.0), 1.0)
+    else:
+        c_val = 0.0
+    return round(1.00 - MAX_CONTRADICTION_PENALTY * c_val, 4)
+
+
 def calculate_reliability_score(
     evidence: Dict[str, float],
-    is_contradictory: bool = False
+    is_contradictory: Any = False
 ) -> Tuple[float, str]:
     """
     Computes overall reliability R using the weighted linear evidence model:
-    R = w_curr*E_curr + w_hist*E_hist + w_env*E_env + w_use*E_use + w_fb*E_fb
+    R = (w_curr*E_curr + w_hist*E_hist + w_env*E_env + w_use*E_use + w_fb*E_fb) * Phi_c
 
-    If evidence exhibits mutual contradictions, a dampening penalty is applied.
+    Phi_c is quantitatively derived from the contradiction score.
     Returns (reliability_score, reliability_level).
     """
     raw_r = (
-        WEIGHT_CURRENT_EVIDENCE * evidence["current_evidence"] +
-        WEIGHT_HISTORY_EVIDENCE * evidence["history_evidence"] +
-        WEIGHT_ENV_EVIDENCE * evidence["env_evidence"] +
-        WEIGHT_USAGE_EVIDENCE * evidence["usage_evidence"] +
-        WEIGHT_FEEDBACK_EVIDENCE * evidence["feedback_evidence"]
+        WEIGHT_CURRENT_EVIDENCE * _clamp01(evidence.get("current_evidence")) +
+        WEIGHT_HISTORY_EVIDENCE * _clamp01(evidence.get("history_evidence")) +
+        WEIGHT_ENV_EVIDENCE * _clamp01(evidence.get("env_evidence")) +
+        WEIGHT_USAGE_EVIDENCE * _clamp01(evidence.get("usage_evidence")) +
+        WEIGHT_FEEDBACK_EVIDENCE * _clamp01(evidence.get("feedback_evidence"))
     )
 
-    if is_contradictory:
-        raw_r *= INCONSISTENCY_PENALTY
+    phi_c = compute_consistency_factor(is_contradictory)
+    raw_r *= phi_c
 
     final_score = round(min(max(raw_r, 0.0), 1.0), 4)
 
@@ -411,13 +464,9 @@ def score_product_adaptively(
     if max_irrit <= 1:
         base_score += SCORE_LOW_IRRITANCY
 
-    # 4. Budget fit
+    # 4. Budget fit (INR thresholds shared with standard recommender)
     price_val = float(product.price or 0.0)
-    if user_budget == "LOW" and price_val <= 600.0:
-        base_score += SCORE_BUDGET_MATCH
-    elif user_budget == "MEDIUM" and price_val <= 1200.0:
-        base_score += SCORE_BUDGET_MATCH
-    elif user_budget == "HIGH":
+    if matches_budget(user_budget, price_val):
         base_score += SCORE_BUDGET_MATCH
 
     # ---------------------------------------------------------
@@ -531,9 +580,11 @@ def execute_adaptive_recommendation(
     evidence, meta, is_contradictory = extract_evidence_components(
         db, user, current_analysis, env_context
     )
+    contradiction_score = meta["contradiction_score"]
+    consistency_factor = compute_consistency_factor(contradiction_score)
 
-    # 2. Evidence Reliability Calculation
-    reliability_score, reliability_level = calculate_reliability_score(evidence, is_contradictory)
+    # 2. Evidence Reliability Calculation (using quantitative contradiction score)
+    reliability_score, reliability_level = calculate_reliability_score(evidence, contradiction_score)
 
     # 3. Longitudinal Trend Detection
     trend, delta_map = detect_longitudinal_trend(db, user.id)
@@ -545,33 +596,150 @@ def execute_adaptive_recommendation(
 
     # 5. Handle RETAIN_PREVIOUS Gate Condition
     if adaptation_level == "RETAIN_PREVIOUS" and previous_rec:
-        # Re-fetch previous recommendation items without modifications
-        prev_dtos = [
-            RecommendationItemDto(
-                id=item.id,
-                product=_build_product_dto(item.product),
-                rankOrder=item.rank_order,
-                matchScore=Decimal(str(item.match_score)),
-                safetyStatus=item.safety_status,
-                matchReason=item.match_reason,
-                supportingFactors=f"RETAINED_PREVIOUS: {item.supporting_factors or ''}",
+        # Always re-check current restrictions and breakout reports before retaining
+        user_restrictions = (
+            db.query(IngredientRestriction)
+            .filter(IngredientRestriction.user_id == user.id)
+            .all()
+        )
+        user_restricted_ids = {r.ingredient_id for r in user_restrictions}
+        restricted_names = sorted({
+            r.ingredient.inci_name
+            for r in user_restrictions
+            if r.ingredient and r.ingredient.inci_name
+        })
+
+        all_feedbacks = db.query(Feedback).filter(Feedback.user_id == user.id).all()
+        breakout_product_ids = {f.product_id for f in all_feedbacks if f.caused_breakout}
+
+        ordered_prev_items = sorted(previous_rec.items, key=lambda item: item.rank_order)
+        prev_dtos: List[RecommendationItemDto] = []
+        excluded_by_restriction: List[str] = []
+        excluded_by_breakout: List[str] = []
+        matched_restricted_names: List[str] = []
+        matched_restricted_set = set()
+
+        for item in ordered_prev_items:
+            prod = item.product
+            if not prod:
+                continue
+
+            matched_ings = [
+                pi.ingredient.inci_name if (pi.ingredient and pi.ingredient.inci_name) else f"ingredient #{pi.ingredient_id}"
+                for pi in prod.product_ingredients
+                if pi.ingredient_id in user_restricted_ids
+            ]
+            is_restricted = bool(matched_ings)
+            is_breakout = prod.id in breakout_product_ids
+
+            if is_restricted or is_breakout:
+                if is_restricted:
+                    excluded_by_restriction.append(prod.name)
+                    for ing_name in matched_ings:
+                        if ing_name not in matched_restricted_set:
+                            matched_restricted_set.add(ing_name)
+                            matched_restricted_names.append(ing_name)
+                if is_breakout:
+                    excluded_by_breakout.append(prod.name)
+                continue
+
+            prev_dtos.append(
+                RecommendationItemDto(
+                    id=item.id,
+                    product=_build_product_dto(prod),
+                    rankOrder=item.rank_order,
+                    matchScore=Decimal(str(item.match_score)),
+                    safetyStatus=item.safety_status,
+                    matchReason=item.match_reason,
+                    supportingFactors=f"RETAINED_PREVIOUS: {item.supporting_factors or ''}",
+                )
             )
-            for item in previous_rec.items
-        ]
-        am_routine = _build_routine_group("AM Morning Routine", "Previous verified daytime routine (Retained)", prev_dtos, True)
-        pm_routine = _build_routine_group("PM Evening Routine", "Previous verified evening routine (Retained)", prev_dtos, False)
+
+        excluded_all = list(dict.fromkeys(excluded_by_restriction + excluded_by_breakout))
+        has_safety_override = bool(excluded_all)
+
+        if has_safety_override:
+            for new_rank, dto in enumerate(prev_dtos, start=1):
+                dto.rank_order = new_rank
+
+        am_desc = "Previous verified daytime routine (Retained)"
+        pm_desc = "Previous verified evening routine (Retained)"
+        if has_safety_override:
+            am_desc = "Previous daytime routine (Retained; filtered for current safety exclusions)"
+            pm_desc = "Previous evening routine (Retained; filtered for current safety exclusions)"
+
+        am_routine = _build_routine_group("AM Morning Routine", am_desc, prev_dtos, True)
+        pm_routine = _build_routine_group(
+            "PM Evening Routine",
+            pm_desc,
+            prev_dtos,
+            False,
+            avoid_product_ids={step.product.id for step in am_routine.steps},
+        )
+
+        if has_safety_override:
+            if not am_routine.steps:
+                am_routine.description = "No safe retained AM products remain after current safety filtering"
+            if not pm_routine.steps:
+                pm_routine.description = "No safe retained PM products remain after current safety filtering"
 
         final_rec_dto = RecommendationResponseDto(
             id=previous_rec.id,
             status="RETAINED_PREVIOUS",
-            createdAt=previous_rec.created_at,
+            createdAt=as_utc(previous_rec.created_at),
             userSkinType=skin_profile.self_reported_skin_type if skin_profile else "normal",
             userPrimaryConcerns=skin_profile.primary_concerns.split(",") if skin_profile and skin_profile.primary_concerns else [],
-            filteredOutAllergenicIngredients=[],
+            filteredOutAllergenicIngredients=restricted_names,
             allRankedProducts=prev_dtos,
             amRoutine=am_routine,
             pmRoutine=pm_routine,
         )
+
+        feedback_influence: Dict[str, Any] = {"feedback_count": meta["feedback_count"]}
+        explanation = f"Gate triggered RETAIN_PREVIOUS. {gate_reasoning}"
+
+        if has_safety_override:
+            reason_parts = []
+            if excluded_by_restriction:
+                ing_text = ", ".join(matched_restricted_names)
+                reason_parts.append(
+                    f"restricted ingredients [{ing_text}]: {', '.join(excluded_by_restriction)}"
+                )
+            if excluded_by_breakout:
+                reason_parts.append(
+                    f"reported breakout(s): {', '.join(excluded_by_breakout)}"
+                )
+            override_details = "; ".join(reason_parts)
+
+            if not prev_dtos:
+                override_msg = (
+                    f"Safety override applied: removed all {len(excluded_all)} previously recommended product(s) "
+                    f"due to {override_details}. No unsafe fallback products were reintroduced. "
+                    f"Please update your restrictions or add more skin/context evidence to generate a new safe routine."
+                )
+            else:
+                empty_slots = []
+                if not am_routine.steps:
+                    empty_slots.append("AM")
+                if not pm_routine.steps:
+                    empty_slots.append("PM")
+                empty_note = (
+                    f" The {' and '.join(empty_slots)} routine now has no safe retained products."
+                    if empty_slots else ""
+                )
+                override_msg = (
+                    f"Safety override applied: removed {len(excluded_all)} previously recommended product(s) "
+                    f"due to {override_details}.{empty_note} No unsafe fallback products were reintroduced."
+                )
+
+            explanation = f"{explanation} {override_msg}"
+            feedback_influence.update({
+                "safety_override": True,
+                "excluded_products": excluded_all,
+                "excluded_by_restriction": excluded_by_restriction,
+                "excluded_by_breakout": excluded_by_breakout,
+                "matched_restricted_ingredients": matched_restricted_names,
+            })
 
         return AdaptiveRecommendationResultDto(
             reliabilityScore=reliability_score,
@@ -586,6 +754,8 @@ def execute_adaptive_recommendation(
                 usageEvidence=evidence["usage_evidence"],
                 feedbackEvidence=evidence["feedback_evidence"],
                 isContradictory=is_contradictory,
+                contradictionScore=contradiction_score,
+                consistencyFactor=consistency_factor,
             ),
             environmentalInfluence={
                 "has_data": bool(env_context),
@@ -594,19 +764,25 @@ def execute_adaptive_recommendation(
                 "uv_index": float(env_context.uv_index) if env_context and env_context.uv_index else None,
             },
             usageInfluence={"logged_applications": meta["usage_log_count"]},
-            feedbackInfluence={"feedback_count": meta["feedback_count"]},
+            feedbackInfluence=feedback_influence,
             previousRecommendationId=previous_rec.id,
             retainedPrevious=True,
             finalRecommendation=final_rec_dto,
-            explanation=f"Gate triggered RETAIN_PREVIOUS. {gate_reasoning}",
+            explanation=explanation,
             timestamp=datetime.now(timezone.utc).isoformat(),
         )
 
     # 6. Generate Dynamically Adapted Regimen
+    cv_skin_type = (
+        current_analysis.detected_skin_type.lower().strip()
+        if current_analysis and current_analysis.detected_skin_type
+        and current_analysis.detected_skin_type.lower().strip() != "unknown"
+        else None
+    )
     user_skin_type = (
         skin_profile.self_reported_skin_type.lower().strip()
         if skin_profile and skin_profile.self_reported_skin_type
-        else "normal"
+        else (cv_skin_type or "normal")
     )
     user_budget = (
         user_profile.budget_level.upper().strip()
@@ -619,6 +795,11 @@ def execute_adaptive_recommendation(
         for c in skin_profile.primary_concerns.split(","):
             c_clean = c.strip().lower()
             if c_clean:
+                user_concerns.append(c_clean)
+    elif current_analysis and current_analysis.notes:
+        for c in current_analysis.notes.split(","):
+            c_clean = c.strip().lower()
+            if c_clean and " " not in c_clean:
                 user_concerns.append(c_clean)
 
     user_restrictions = db.query(IngredientRestriction).filter(IngredientRestriction.user_id == user.id).all()
@@ -681,6 +862,8 @@ def execute_adaptive_recommendation(
             supporting_factors=json.dumps({
                 "factors": supporting,
                 "reliability_score": reliability_score,
+                "contradiction_score": contradiction_score,
+                "consistency_factor": consistency_factor,
                 "adaptation_level": adaptation_level,
                 "adaptation_factor": adaptive_weight,
                 "base_score": float(base_score),
@@ -716,12 +899,13 @@ def execute_adaptive_recommendation(
         f"Dynamic evening restorative regimen modulated by {adaptation_level} (Trend: {trend})",
         all_ranked_dtos,
         is_am=False,
+        avoid_product_ids={step.product.id for step in am_routine.steps},
     )
 
     final_rec_dto = RecommendationResponseDto(
         id=new_rec.id,
         status="ACTIVE",
-        createdAt=new_rec.created_at,
+        createdAt=as_utc(new_rec.created_at),
         userSkinType=user_skin_type,
         userPrimaryConcerns=user_concerns,
         filteredOutAllergenicIngredients=restricted_names,
@@ -750,6 +934,8 @@ def execute_adaptive_recommendation(
             usageEvidence=evidence["usage_evidence"],
             feedbackEvidence=evidence["feedback_evidence"],
             isContradictory=is_contradictory,
+            contradictionScore=contradiction_score,
+            consistencyFactor=consistency_factor,
         ),
         environmentalInfluence={
             "has_data": bool(env_context),
