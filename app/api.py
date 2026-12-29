@@ -870,7 +870,8 @@ def get_current_environment(
         weatherCondition=env["weather_condition"],
         recordedAt=env["recorded_at"],
         isLive=env["is_live"],
-        source=env["source"]
+        source=env["source"],
+        timezone=env.get("timezone"),
     )
     return ApiResponse(success=True, message="Current environmental context recorded", data=dto)
 
@@ -903,6 +904,7 @@ def get_environment_by_approximate_location(
         recordedAt=env["recorded_at"],
         isLive=env["is_live"],
         source=env["source"],
+        timezone=env.get("timezone"),
     )
     return ApiResponse(success=True, message="Approximate location environmental context recorded", data=dto)
 

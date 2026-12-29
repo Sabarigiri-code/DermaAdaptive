@@ -397,6 +397,7 @@ class EnvironmentContextDto(BaseModel):
     recorded_at: Optional[str] = Field(None, alias="recordedAt")
     is_live: bool = Field(True, alias="isLive")
     source: str = "Open-Meteo"
+    timezone: Optional[str] = None
 
 
 class UsageLogRequest(BaseModel):

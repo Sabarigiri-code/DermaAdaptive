@@ -1,4 +1,5 @@
 import math
+import re
 from decimal import Decimal
 from typing import Dict, Any, List, Optional
 import httpx
@@ -33,6 +34,32 @@ def _resolve_coordinates(profile: Optional[UserProfile]) -> Optional[tuple]:
     return (13.0827, 80.2707)
 
 
+_SAFE_TZ_RE = re.compile(r"^[A-Za-z0-9_+\-/]{1,64}$")
+
+
+def _sanitize_timezone_name(raw_tz: Any) -> Optional[str]:
+    if not isinstance(raw_tz, str):
+        return None
+    tz = raw_tz.strip()
+    if not tz or ".." in tz or tz.startswith("/") or tz.endswith("/"):
+        return None
+    if not _SAFE_TZ_RE.match(tz):
+        return None
+    return tz
+
+
+def _parse_valid_uv(raw_uv: Any) -> Optional[float]:
+    if raw_uv is None or isinstance(raw_uv, bool):
+        return None
+    try:
+        val = float(raw_uv)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(val) or val < 0.0 or val > 20.0:
+        return None
+    return val
+
+
 def fetch_live_environment_data(lat: float, lng: float) -> Dict[str, Any]:
     """
     Fetches real environmental indicators from Open-Meteo public API.
@@ -41,7 +68,7 @@ def fetch_live_environment_data(lat: float, lng: float) -> Dict[str, Any]:
     try:
         weather_url = (
             f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lng}"
-            f"&current=temperature_2m,relative_humidity_2m,uv_index,weather_code"
+            f"&current=temperature_2m,relative_humidity_2m,uv_index,weather_code&timezone=auto"
         )
         aqi_url = (
             f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lng}"
@@ -53,10 +80,12 @@ def fetch_live_environment_data(lat: float, lng: float) -> Dict[str, Any]:
             aqi_res = client.get(aqi_url)
 
         if w_res.status_code == 200:
-            w_json = w_res.json().get("current", {})
+            w_payload = w_res.json()
+            w_json = w_payload.get("current", {}) if isinstance(w_payload, dict) else {}
+            provider_tz = _sanitize_timezone_name(w_payload.get("timezone")) if isinstance(w_payload, dict) else None
             temp = w_json.get("temperature_2m")
             humidity = w_json.get("relative_humidity_2m")
-            uv = w_json.get("uv_index")
+            uv = _parse_valid_uv(w_json.get("uv_index"))
 
             aqi = None
             if aqi_res.status_code == 200:
@@ -66,10 +95,11 @@ def fetch_live_environment_data(lat: float, lng: float) -> Dict[str, Any]:
                 "available": True,
                 "temperature": float(temp) if temp is not None else None,
                 "humidity": float(humidity) if humidity is not None else None,
-                "uv_index": float(uv) if uv is not None else None,
+                "uv_index": uv,
                 "air_quality_index": int(aqi) if aqi is not None else None,
                 "weather_condition": "Clear / Real-time data from Open-Meteo",
-                "source": "Open-Meteo Real-time API"
+                "source": "Open-Meteo Real-time API",
+                "timezone": provider_tz,
             }
     except Exception as e:
         pass
@@ -81,7 +111,8 @@ def fetch_live_environment_data(lat: float, lng: float) -> Dict[str, Any]:
         "uv_index": None,
         "air_quality_index": None,
         "weather_condition": "Unavailable / Network timeout",
-        "source": "Unavailable"
+        "source": "Unavailable",
+        "timezone": None,
     }
 
 
@@ -131,7 +162,8 @@ def record_current_environment(
         "weather_condition": context_rec.weather_condition,
         "recorded_at": utc_iso(context_rec.recorded_at) or None,
         "is_live": env_data["available"],
-        "source": env_data.get("source", "Open-Meteo")
+        "source": env_data.get("source", "Open-Meteo"),
+        "timezone": _sanitize_timezone_name(env_data.get("timezone")),
     }
 
 
@@ -177,6 +209,7 @@ def record_environment_for_approximate_location(
         "recorded_at": utc_iso(context_rec.recorded_at) or None,
         "is_live": env_data["available"],
         "source": env_data.get("source", "Open-Meteo"),
+        "timezone": _sanitize_timezone_name(env_data.get("timezone")),
     }
 
 

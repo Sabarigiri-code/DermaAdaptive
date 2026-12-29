@@ -655,11 +655,166 @@
       document.getElementById('health-text').innerText = 'Offline';
     });
 
+    const UV_MORNING_START_MINUTES = 6 * 60;
+    const UV_MORNING_END_MINUTES = 11 * 60 + 59;
+    const UV_OUTSIDE_MORNING_MESSAGE = 'UV shown during morning hours';
+
+    function isValidIanaTimeZone(tz) {
+      if (typeof tz !== 'string') return false;
+      const trimmed = tz.trim();
+      if (!trimmed) return false;
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: trimmed });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getLocalClockParts(instantDate, timeZone) {
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      });
+      const parts = formatter.formatToParts(instantDate);
+      const rawHour = Number((parts.find(p => p.type === 'hour') || {}).value);
+      const rawMinute = Number((parts.find(p => p.type === 'minute') || {}).value);
+      const hour = rawHour === 24 ? 0 : rawHour;
+      return {
+        hour: Number.isFinite(hour) ? hour : instantDate.getHours(),
+        minute: Number.isFinite(rawMinute) ? rawMinute : instantDate.getMinutes(),
+        timeZone,
+      };
+    }
+
+    function parseValidUvIndex(rawUv) {
+      if (rawUv === null || rawUv === undefined || typeof rawUv === 'boolean') return null;
+      if (typeof rawUv === 'string' && rawUv.trim() === '') return null;
+      const numeric = Number(rawUv);
+      if (!Number.isFinite(numeric) || numeric < 0 || numeric > 20) return null;
+      return numeric;
+    }
+
+    function resolveLocationLocalClock(env, referenceDate = new Date(), browserTimeZone = undefined) {
+      const rawRecorded = env && env.recordedAt;
+      let instant = referenceDate instanceof Date && !Number.isNaN(referenceDate.getTime()) ? referenceDate : new Date();
+      if (rawRecorded) {
+        const parsed = (typeof parseApiDate === 'function') ? parseApiDate(rawRecorded) : new Date(rawRecorded);
+        if (parsed instanceof Date && !Number.isNaN(parsed.getTime())) {
+          instant = parsed;
+        }
+      }
+
+      const providerTz = env && typeof env.timezone === 'string' ? env.timezone.trim() : '';
+      if (isValidIanaTimeZone(providerTz)) {
+        return { ...getLocalClockParts(instant, providerTz), source: 'provider_timezone', instant };
+      }
+
+      let fallbackTz = typeof browserTimeZone === 'string' ? browserTimeZone.trim() : '';
+      if (!fallbackTz) {
+        try {
+          fallbackTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        } catch (e) {
+          fallbackTz = '';
+        }
+      }
+      if (isValidIanaTimeZone(fallbackTz)) {
+        return { ...getLocalClockParts(instant, fallbackTz), source: 'browser_timezone', instant };
+      }
+
+      return {
+        hour: instant.getHours(),
+        minute: instant.getMinutes(),
+        timeZone: null,
+        source: 'browser_local',
+        instant,
+      };
+    }
+
+    function resolveUvDisplay(env, referenceDate = new Date(), browserTimeZone = undefined) {
+      const clock = resolveLocationLocalClock(env, referenceDate, browserTimeZone);
+      const totalMinutes = clock.hour * 60 + clock.minute;
+      const isMorning = totalMinutes >= UV_MORNING_START_MINUTES && totalMinutes <= UV_MORNING_END_MINUTES;
+
+      if (!isMorning) {
+        return {
+          isMorning: false,
+          mode: 'outside_morning',
+          text: UV_OUTSIDE_MORNING_MESSAGE,
+          value: null,
+          hour: clock.hour,
+          minute: clock.minute,
+          timeZone: clock.timeZone,
+          timeZoneSource: clock.source,
+          instant: clock.instant,
+        };
+      }
+
+      const validUv = (env && env.isLive === false) ? null : parseValidUvIndex(env ? env.uvIndex : null);
+      if (validUv === null) {
+        return {
+          isMorning: true,
+          mode: 'unavailable',
+          text: 'Unavailable.',
+          value: null,
+          hour: clock.hour,
+          minute: clock.minute,
+          timeZone: clock.timeZone,
+          timeZoneSource: clock.source,
+          instant: clock.instant,
+        };
+      }
+
+      return {
+        isMorning: true,
+        mode: 'value',
+        text: String(validUv),
+        value: validUv,
+        hour: clock.hour,
+        minute: clock.minute,
+        timeZone: clock.timeZone,
+        timeZoneSource: clock.source,
+        instant: clock.instant,
+      };
+    }
+
     function renderEnvironmentData(env) {
-      document.getElementById('env-location-text').innerText = `Location: ${env.location || 'Unavailable'} • Recorded: ${parseApiDate(env.recordedAt).toLocaleTimeString()}`;
+      const uvDisplay = resolveUvDisplay(env);
+      let recordedText = uvDisplay.instant.toLocaleTimeString();
+      if (uvDisplay.timeZoneSource === 'provider_timezone' && uvDisplay.timeZone) {
+        try {
+          recordedText = uvDisplay.instant.toLocaleTimeString([], { timeZone: uvDisplay.timeZone });
+        } catch (e) {
+          recordedText = uvDisplay.instant.toLocaleTimeString();
+        }
+      }
+      document.getElementById('env-location-text').innerText = `Location: ${env.location || 'Unavailable'} • Recorded: ${recordedText}`;
       document.getElementById('env-temp').innerText = (env.temperature !== null && env.temperature !== undefined) ? `${env.temperature}°C` : 'Unavailable';
       document.getElementById('env-hum').innerText = (env.humidity !== null && env.humidity !== undefined) ? `${env.humidity}%` : 'Unavailable';
-      document.getElementById('env-uv').innerText = (env.uvIndex !== null && env.uvIndex !== undefined) ? env.uvIndex : 'Unavailable';
+      const uvEl = document.getElementById('env-uv');
+      uvEl.innerText = uvDisplay.text;
+      uvEl.setAttribute('data-uv-mode', uvDisplay.mode);
+      if (uvDisplay.mode === 'outside_morning') {
+        uvEl.style.fontSize = '0.92rem';
+        uvEl.style.fontWeight = '600';
+        uvEl.style.color = 'var(--text-secondary)';
+        uvEl.style.lineHeight = '1.35';
+        uvEl.style.marginTop = '0.45rem';
+      } else if (uvDisplay.mode === 'unavailable') {
+        uvEl.style.fontSize = '1.25rem';
+        uvEl.style.fontWeight = '700';
+        uvEl.style.color = 'var(--text-muted)';
+        uvEl.style.lineHeight = '1.25';
+        uvEl.style.marginTop = '0.35rem';
+      } else {
+        uvEl.style.fontSize = '1.6rem';
+        uvEl.style.fontWeight = '800';
+        uvEl.style.color = '#F59E0B';
+        uvEl.style.lineHeight = '1.2';
+        uvEl.style.marginTop = '0.2rem';
+      }
       document.getElementById('env-aqi').innerText = (env.airQualityIndex !== null && env.airQualityIndex !== undefined) ? env.airQualityIndex : 'Unavailable';
       document.getElementById('env-source-pill').innerText = env.source || 'Open-Meteo';
     }
